@@ -1,0 +1,1326 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Turing Arena — Prototipos UI</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Share+Tech+Mono&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-deep: #0a0a0f;
+    --bg-surface: #12121a;
+    --bg-card: #1a1a2e;
+    --bg-elevated: #222240;
+    --cyan: #00f0ff;
+    --cyan-dim: #00f0ff44;
+    --cyan-glow: 0 0 20px #00f0ff66, 0 0 40px #00f0ff22;
+    --magenta: #ff00aa;
+    --magenta-dim: #ff00aa44;
+    --magenta-glow: 0 0 20px #ff00aa66;
+    --green: #00ff88;
+    --green-dim: #00ff8844;
+    --yellow: #ffe600;
+    --red: #ff3355;
+    --text-primary: #e8e8f0;
+    --text-secondary: #8888aa;
+    --text-dim: #555570;
+    --border: #2a2a45;
+    --radius: 8px;
+    --font-display: 'Orbitron', monospace;
+    --font-mono: 'Share Tech Mono', monospace;
+    --font-body: 'Rajdhani', sans-serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  
+  body {
+    background: var(--bg-deep);
+    color: var(--text-primary);
+    font-family: var(--font-body);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ===== TOP NAV ===== */
+  .top-nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+    background: rgba(10,10,15,0.95);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 24px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .top-nav h1 {
+    font-family: var(--font-display);
+    font-size: 14px;
+    color: var(--cyan);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+  }
+  .top-nav .subtitle {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text-dim);
+    margin-left: 12px;
+  }
+
+  /* Device toggle */
+  .device-toggle {
+    display: flex; gap: 4px;
+    background: var(--bg-card);
+    border-radius: 6px;
+    padding: 3px;
+    border: 1px solid var(--border);
+  }
+  .device-toggle button {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    padding: 6px 14px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    background: transparent;
+    color: var(--text-secondary);
+    transition: all 0.2s;
+  }
+  .device-toggle button.active {
+    background: var(--cyan);
+    color: var(--bg-deep);
+    font-weight: 600;
+  }
+
+  /* ===== SCREEN NAV ===== */
+  .screen-nav {
+    position: fixed; top: 56px; left: 0; right: 0; z-index: 999;
+    background: rgba(18,18,26,0.95);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    overflow-x: auto;
+    padding: 0 16px;
+    scrollbar-width: none;
+  }
+  .screen-nav::-webkit-scrollbar { display: none; }
+  .screen-nav button {
+    font-family: var(--font-body);
+    font-weight: 600;
+    font-size: 13px;
+    padding: 12px 18px;
+    border: none;
+    background: transparent;
+    color: var(--text-secondary);
+    cursor: pointer;
+    white-space: nowrap;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+  }
+  .screen-nav button.active {
+    color: var(--cyan);
+    border-bottom-color: var(--cyan);
+  }
+  .screen-nav button:hover { color: var(--text-primary); }
+
+  /* ===== PREVIEW AREA ===== */
+  .preview-area {
+    margin-top: 108px;
+    display: flex;
+    justify-content: center;
+    padding: 40px 24px 60px;
+  }
+
+  .device-frame {
+    transition: all 0.4s ease;
+    position: relative;
+  }
+  .device-frame.web {
+    width: 1100px;
+    max-width: 100%;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    overflow: hidden;
+    box-shadow: 0 0 60px rgba(0,240,255,0.05);
+  }
+  .device-frame.mobile {
+    width: 390px;
+    min-height: 750px;
+    border-radius: 40px;
+    border: 3px solid #333;
+    overflow: hidden;
+    box-shadow: 0 0 60px rgba(0,240,255,0.08), inset 0 0 0 2px #1a1a2e;
+    position: relative;
+  }
+  .device-frame.mobile::before {
+    content: '';
+    position: absolute;
+    top: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 120px;
+    height: 28px;
+    background: #1a1a2e;
+    border-radius: 20px;
+    z-index: 10;
+    border: 1px solid #2a2a45;
+  }
+
+  .screen-content {
+    background: var(--bg-deep);
+    min-height: 600px;
+    overflow: hidden;
+  }
+  .mobile .screen-content { min-height: 750px; }
+
+  /* ===== COMMON UI ELEMENTS ===== */
+  .btn-cyber {
+    font-family: var(--font-display);
+    font-size: 13px;
+    letter-spacing: 2px;
+    padding: 14px 32px;
+    border: 1px solid var(--cyan);
+    background: transparent;
+    color: var(--cyan);
+    cursor: pointer;
+    text-transform: uppercase;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s;
+  }
+  .btn-cyber:hover {
+    background: var(--cyan);
+    color: var(--bg-deep);
+    box-shadow: var(--cyan-glow);
+  }
+  .btn-cyber.magenta {
+    border-color: var(--magenta);
+    color: var(--magenta);
+  }
+  .btn-cyber.magenta:hover {
+    background: var(--magenta);
+    color: white;
+    box-shadow: var(--magenta-glow);
+  }
+
+  .input-cyber {
+    font-family: var(--font-mono);
+    font-size: 14px;
+    padding: 12px 16px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    color: var(--text-primary);
+    width: 100%;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .input-cyber:focus { border-color: var(--cyan); }
+
+  .tag {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    padding: 4px 10px;
+    border-radius: 3px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .tag.online { background: var(--green-dim); color: var(--green); }
+  .tag.ai { background: var(--magenta-dim); color: var(--magenta); }
+  .tag.waiting { background: var(--cyan-dim); color: var(--cyan); }
+
+  /* ===== SCANLINE EFFECT ===== */
+  .scanline {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    pointer-events: none;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0,240,255,0.015) 2px,
+      rgba(0,240,255,0.015) 4px
+    );
+    z-index: 5;
+  }
+
+  /* ===== SCREEN 1: HOME / LANDING ===== */
+  .s-home {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 600px;
+    padding: 60px 40px;
+    text-align: center;
+    position: relative;
+    background: 
+      radial-gradient(ellipse at 30% 20%, rgba(0,240,255,0.06) 0%, transparent 50%),
+      radial-gradient(ellipse at 70% 80%, rgba(255,0,170,0.04) 0%, transparent 50%),
+      var(--bg-deep);
+  }
+  .s-home .logo-icon {
+    width: 80px; height: 80px;
+    border: 2px solid var(--cyan);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 24px;
+    box-shadow: var(--cyan-glow);
+    animation: pulse-glow 3s infinite;
+  }
+  @keyframes pulse-glow {
+    0%, 100% { box-shadow: 0 0 20px #00f0ff44; }
+    50% { box-shadow: 0 0 40px #00f0ff66, 0 0 80px #00f0ff22; }
+  }
+  .s-home .logo-icon svg { width: 36px; height: 36px; fill: var(--cyan); }
+  .s-home h2 {
+    font-family: var(--font-display);
+    font-size: 36px;
+    font-weight: 900;
+    color: var(--text-primary);
+    letter-spacing: 6px;
+    margin-bottom: 8px;
+  }
+  .s-home .tagline {
+    font-family: var(--font-mono);
+    font-size: 14px;
+    color: var(--cyan);
+    letter-spacing: 3px;
+    margin-bottom: 40px;
+    text-transform: uppercase;
+  }
+  .s-home .btn-group {
+    display: flex; gap: 16px; flex-wrap: wrap; justify-content: center;
+  }
+  .s-home .stats-bar {
+    display: flex; gap: 40px; margin-top: 48px;
+  }
+  .s-home .stat {
+    text-align: center;
+  }
+  .s-home .stat-num {
+    font-family: var(--font-display);
+    font-size: 28px;
+    color: var(--cyan);
+    font-weight: 700;
+  }
+  .s-home .stat-label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--text-dim);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-top: 4px;
+  }
+
+  /* Mobile home adjustments */
+  .mobile .s-home h2 { font-size: 22px; letter-spacing: 3px; }
+  .mobile .s-home .tagline { font-size: 11px; letter-spacing: 2px; }
+  .mobile .s-home .btn-group { flex-direction: column; width: 100%; padding: 0 20px; }
+  .mobile .s-home .btn-cyber { width: 100%; }
+  .mobile .s-home .stats-bar { gap: 20px; }
+  .mobile .s-home .stat-num { font-size: 20px; }
+  .mobile .s-home { padding: 80px 20px 40px; }
+
+  /* ===== SCREEN 2: LOBBY ===== */
+  .s-lobby {
+    padding: 30px;
+    position: relative;
+    background: var(--bg-deep);
+  }
+  .lobby-header {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 24px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .lobby-header h3 {
+    font-family: var(--font-display);
+    font-size: 16px;
+    color: var(--cyan);
+    letter-spacing: 3px;
+  }
+  .room-code {
+    font-family: var(--font-mono);
+    font-size: 24px;
+    color: var(--yellow);
+    letter-spacing: 4px;
+    padding: 8px 16px;
+    border: 1px dashed var(--yellow);
+    background: rgba(255,230,0,0.05);
+  }
+  .lobby-grid {
+    display: grid;
+    grid-template-columns: 1fr 300px;
+    gap: 24px;
+  }
+  .mobile .lobby-grid {
+    grid-template-columns: 1fr;
+  }
+  .player-list { display: flex; flex-direction: column; gap: 10px; }
+  .player-card {
+    display: flex; align-items: center; gap: 14px;
+    padding: 14px 18px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    transition: border-color 0.2s;
+  }
+  .player-card.ready { border-color: var(--green); }
+  .player-avatar {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    background: var(--bg-elevated);
+    border: 2px solid var(--text-dim);
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-display);
+    font-size: 14px;
+    color: var(--text-secondary);
+  }
+  .player-card.ready .player-avatar { border-color: var(--green); color: var(--green); }
+  .player-name {
+    font-family: var(--font-body);
+    font-weight: 600;
+    font-size: 15px;
+  }
+  .player-status {
+    margin-left: auto;
+    font-family: var(--font-mono);
+    font-size: 11px;
+  }
+  .lobby-sidebar {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+  }
+  .lobby-sidebar h4 {
+    font-family: var(--font-display);
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: var(--text-secondary);
+    margin-bottom: 16px;
+    text-transform: uppercase;
+  }
+  .setting-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
+  }
+  .setting-row:last-child { border: none; }
+  .setting-val {
+    font-family: var(--font-mono);
+    color: var(--cyan);
+    font-size: 13px;
+  }
+  .lobby-actions {
+    margin-top: 24px;
+    display: flex; gap: 12px;
+  }
+  .mobile .s-lobby { padding: 50px 16px 20px; }
+  .mobile .lobby-header { flex-direction: column; gap: 12px; align-items: flex-start; }
+  .mobile .lobby-actions { flex-direction: column; }
+  .mobile .lobby-actions .btn-cyber { width: 100%; text-align: center; }
+
+  /* ===== SCREEN 3: GAME / CHAT ===== */
+  .s-game {
+    display: grid;
+    grid-template-columns: 240px 1fr 220px;
+    min-height: 600px;
+    position: relative;
+    background: var(--bg-deep);
+  }
+  .mobile .s-game {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr auto;
+  }
+  .game-sidebar-left {
+    background: var(--bg-surface);
+    border-right: 1px solid var(--border);
+    padding: 20px 16px;
+  }
+  .mobile .game-sidebar-left {
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+    padding: 50px 16px 12px;
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+  }
+  .phase-indicator {
+    font-family: var(--font-display);
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--magenta);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .phase-title {
+    font-family: var(--font-display);
+    font-size: 14px;
+    color: var(--text-primary);
+    letter-spacing: 1px;
+    margin-bottom: 4px;
+  }
+  .phase-topic {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--cyan);
+    margin-bottom: 16px;
+    padding: 8px;
+    background: var(--cyan-dim);
+    border-radius: 4px;
+  }
+  .timer-display {
+    font-family: var(--font-display);
+    font-size: 32px;
+    color: var(--yellow);
+    text-align: center;
+    margin-bottom: 20px;
+    text-shadow: 0 0 20px rgba(255,230,0,0.3);
+  }
+  .mobile .timer-display {
+    font-size: 18px;
+    margin: 0;
+  }
+  .sidebar-players {
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .mobile .sidebar-players { display: none; }
+  .sp-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 10px;
+    background: var(--bg-card);
+    border-radius: 6px;
+    font-size: 13px;
+  }
+  .sp-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--green);
+  }
+  .sp-dot.typing { background: var(--yellow); animation: blink 1s infinite; }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+  /* Chat area */
+  .game-chat {
+    display: flex; flex-direction: column;
+    position: relative;
+  }
+  .chat-messages {
+    flex: 1;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    overflow-y: auto;
+    max-height: 480px;
+  }
+  .mobile .chat-messages {
+    max-height: 400px;
+    padding: 12px;
+  }
+  .chat-msg {
+    display: flex; gap: 10px;
+    max-width: 80%;
+  }
+  .chat-msg.self { align-self: flex-end; flex-direction: row-reverse; }
+  .msg-avatar {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-display);
+    font-size: 11px;
+    color: var(--text-dim);
+    flex-shrink: 0;
+  }
+  .msg-bubble {
+    padding: 10px 14px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px 12px 12px 4px;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  .chat-msg.self .msg-bubble {
+    background: var(--bg-elevated);
+    border-color: var(--cyan-dim);
+    border-radius: 12px 12px 4px 12px;
+  }
+  .msg-name {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text-dim);
+    margin-bottom: 4px;
+  }
+  .chat-input-bar {
+    display: flex; gap: 8px;
+    padding: 16px;
+    background: var(--bg-surface);
+    border-top: 1px solid var(--border);
+  }
+  .chat-input-bar input {
+    flex: 1;
+    font-family: var(--font-body);
+    font-size: 14px;
+    padding: 10px 14px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    color: var(--text-primary);
+    border-radius: 20px;
+    outline: none;
+  }
+  .chat-input-bar input:focus { border-color: var(--cyan); }
+  .send-btn {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    border: 1px solid var(--cyan);
+    background: transparent;
+    color: var(--cyan);
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s;
+  }
+  .send-btn:hover { background: var(--cyan); color: var(--bg-deep); }
+
+  /* Right sidebar */
+  .game-sidebar-right {
+    background: var(--bg-surface);
+    border-left: 1px solid var(--border);
+    padding: 20px 14px;
+  }
+  .mobile .game-sidebar-right { display: none; }
+  .rules-box {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text-dim);
+    line-height: 1.6;
+    padding: 12px;
+    background: var(--bg-card);
+    border-radius: 6px;
+    border: 1px solid var(--border);
+  }
+  .rules-box strong { color: var(--magenta); }
+
+  /* ===== SCREEN 4: VOTING ===== */
+  .s-voting {
+    padding: 40px;
+    text-align: center;
+    position: relative;
+    background:
+      radial-gradient(ellipse at 50% 0%, rgba(255,0,170,0.08) 0%, transparent 50%),
+      var(--bg-deep);
+  }
+  .mobile .s-voting { padding: 50px 16px 20px; }
+  .voting-title {
+    font-family: var(--font-display);
+    font-size: 22px;
+    color: var(--magenta);
+    letter-spacing: 4px;
+    margin-bottom: 8px;
+  }
+  .voting-subtitle {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin-bottom: 32px;
+  }
+  .voting-timer {
+    font-family: var(--font-display);
+    font-size: 48px;
+    color: var(--yellow);
+    margin-bottom: 32px;
+    text-shadow: 0 0 30px rgba(255,230,0,0.3);
+  }
+  .mobile .voting-timer { font-size: 36px; }
+  .suspect-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px;
+    max-width: 700px;
+    margin: 0 auto;
+  }
+  .mobile .suspect-grid {
+    grid-template-columns: 1fr;
+    max-width: 100%;
+  }
+  .suspect-card {
+    padding: 24px 16px;
+    background: var(--bg-card);
+    border: 2px solid var(--border);
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: all 0.3s;
+    position: relative;
+  }
+  .suspect-card:hover { border-color: var(--magenta); transform: translateY(-2px); }
+  .suspect-card.selected {
+    border-color: var(--magenta);
+    background: rgba(255,0,170,0.08);
+    box-shadow: var(--magenta-glow);
+  }
+  .suspect-card .sc-avatar {
+    width: 56px; height: 56px;
+    border-radius: 50%;
+    background: var(--bg-elevated);
+    border: 2px solid var(--text-dim);
+    margin: 0 auto 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-display);
+    font-size: 18px;
+    color: var(--text-secondary);
+  }
+  .suspect-card.selected .sc-avatar { border-color: var(--magenta); color: var(--magenta); }
+  .suspect-card .sc-name {
+    font-family: var(--font-body);
+    font-weight: 600;
+    font-size: 16px;
+    margin-bottom: 4px;
+  }
+  .suspect-card .sc-msgs {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text-dim);
+  }
+  .vote-confirm {
+    margin-top: 32px;
+  }
+
+  /* ===== SCREEN 5: RESULTS ===== */
+  .s-results {
+    padding: 40px;
+    text-align: center;
+    position: relative;
+    background:
+      radial-gradient(ellipse at 50% 30%, rgba(0,255,136,0.06) 0%, transparent 50%),
+      var(--bg-deep);
+  }
+  .mobile .s-results { padding: 50px 16px 20px; }
+  .results-badge {
+    display: inline-block;
+    font-family: var(--font-display);
+    font-size: 11px;
+    letter-spacing: 3px;
+    padding: 8px 20px;
+    border-radius: 20px;
+    margin-bottom: 16px;
+    text-transform: uppercase;
+  }
+  .results-badge.humans-win {
+    background: var(--green-dim);
+    color: var(--green);
+    border: 1px solid var(--green);
+  }
+  .results-badge.ai-wins {
+    background: var(--magenta-dim);
+    color: var(--magenta);
+    border: 1px solid var(--magenta);
+  }
+  .results-main-title {
+    font-family: var(--font-display);
+    font-size: 28px;
+    letter-spacing: 4px;
+    margin-bottom: 8px;
+  }
+  .mobile .results-main-title { font-size: 20px; }
+  .results-desc {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin-bottom: 32px;
+  }
+  .reveal-card {
+    max-width: 500px;
+    margin: 0 auto 32px;
+    padding: 28px;
+    background: var(--bg-card);
+    border: 2px solid var(--magenta);
+    border-radius: var(--radius);
+    box-shadow: var(--magenta-glow);
+  }
+  .reveal-label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: var(--magenta);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .reveal-name {
+    font-family: var(--font-display);
+    font-size: 24px;
+    color: var(--text-primary);
+    margin-bottom: 4px;
+  }
+  .mobile .reveal-name { font-size: 18px; }
+  .reveal-alias {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--text-dim);
+  }
+  .analysis-box {
+    max-width: 600px;
+    margin: 0 auto 28px;
+    padding: 20px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    text-align: left;
+  }
+  .analysis-box h4 {
+    font-family: var(--font-display);
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: var(--cyan);
+    margin-bottom: 10px;
+  }
+  .analysis-box p {
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--text-secondary);
+  }
+  .vote-results {
+    display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;
+    margin-bottom: 32px;
+  }
+  .vote-chip {
+    display: flex; align-items: center; gap: 8px;
+    padding: 8px 14px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    font-size: 13px;
+  }
+  .vote-chip .arrow { color: var(--text-dim); font-size: 11px; }
+  .vote-chip .voted-for { color: var(--magenta); font-weight: 600; }
+  .results-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+
+  /* ===== SCREEN 6: SCOREBOARD ===== */
+  .s-scoreboard {
+    padding: 40px;
+    position: relative;
+    background: var(--bg-deep);
+  }
+  .mobile .s-scoreboard { padding: 50px 16px 20px; }
+  .sb-header {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 28px;
+  }
+  .sb-header h3 {
+    font-family: var(--font-display);
+    font-size: 18px;
+    letter-spacing: 3px;
+    color: var(--text-primary);
+  }
+  .sb-tabs {
+    display: flex; gap: 4px;
+    background: var(--bg-card);
+    border-radius: 6px;
+    padding: 3px;
+    border: 1px solid var(--border);
+  }
+  .sb-tabs button {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    padding: 6px 12px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    background: transparent;
+    color: var(--text-secondary);
+  }
+  .sb-tabs button.active { background: var(--cyan); color: var(--bg-deep); }
+  .sb-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .sb-table th {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    text-align: left;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .sb-table td {
+    padding: 14px;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
+  }
+  .sb-rank {
+    font-family: var(--font-display);
+    font-size: 16px;
+    color: var(--yellow);
+    width: 40px;
+  }
+  .sb-rank.r1 { color: var(--yellow); }
+  .sb-rank.r2 { color: #ccc; }
+  .sb-rank.r3 { color: #c87533; }
+  .sb-player-cell {
+    display: flex; align-items: center; gap: 10px;
+  }
+  .sb-avatar {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-display);
+    font-size: 11px;
+    color: var(--text-dim);
+  }
+  .sb-score {
+    font-family: var(--font-display);
+    color: var(--cyan);
+    font-size: 16px;
+  }
+  .sb-winrate {
+    font-family: var(--font-mono);
+    color: var(--green);
+    font-size: 13px;
+  }
+  .mobile .sb-header { flex-direction: column; gap: 12px; align-items: flex-start; }
+  .mobile .sb-table { font-size: 12px; }
+  .mobile .sb-table td { padding: 10px 8px; }
+
+  /* ===== SCREEN LABEL ===== */
+  .screen-label {
+    position: absolute;
+    bottom: 12px; right: 16px;
+    font-family: var(--font-mono);
+    font-size: 9px;
+    color: var(--text-dim);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    opacity: 0.5;
+  }
+</style>
+</head>
+<body>
+
+<!-- TOP NAV -->
+<div class="top-nav">
+  <div style="display:flex;align-items:center;">
+    <h1>The Turing Arena</h1>
+    <span class="subtitle">Prototipos UI</span>
+  </div>
+  <div class="device-toggle" id="deviceToggle">
+    <button class="active" data-device="web">💻 Web</button>
+    <button data-device="mobile">📱 Móvil</button>
+  </div>
+</div>
+
+<!-- SCREEN NAV -->
+<div class="screen-nav" id="screenNav">
+  <button class="active" data-screen="home">Home</button>
+  <button data-screen="lobby">Lobby / Sala</button>
+  <button data-screen="game">Juego / Chat</button>
+  <button data-screen="voting">Votación</button>
+  <button data-screen="results">Resultados</button>
+  <button data-screen="scoreboard">Scoreboard</button>
+</div>
+
+<!-- PREVIEW -->
+<div class="preview-area">
+  <div class="device-frame web" id="deviceFrame">
+    <div class="screen-content" id="screenContent">
+      <!-- Screens injected by JS -->
+    </div>
+  </div>
+</div>
+
+<script>
+const screens = {
+  home: (mobile) => `
+    <div class="s-home">
+      <div class="scanline"></div>
+      <div class="logo-icon">
+        <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg>
+      </div>
+      <h2>THE TURING ARENA</h2>
+      <div class="tagline">¿Puedes identificar a la IA?</div>
+      <div class="btn-group">
+        <button class="btn-cyber">Crear Sala</button>
+        <button class="btn-cyber magenta">Unirse a Sala</button>
+      </div>
+      <div class="stats-bar">
+        <div class="stat">
+          <div class="stat-num">1,247</div>
+          <div class="stat-label">Partidas Jugadas</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num">342</div>
+          <div class="stat-label">Jugadores Online</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num">68%</div>
+          <div class="stat-label">Tasa Detección IA</div>
+        </div>
+      </div>
+      <div class="screen-label">SCR_01 — HOME</div>
+    </div>
+  `,
+
+  lobby: (mobile) => `
+    <div class="s-lobby">
+      <div class="scanline"></div>
+      <div class="lobby-header">
+        <h3>SALA DE ESPERA</h3>
+        <div class="room-code">XKCD-42</div>
+      </div>
+      <div class="lobby-grid">
+        <div>
+          <div class="player-list">
+            <div class="player-card ready">
+              <div class="player-avatar">E</div>
+              <div>
+                <div class="player-name">Erick_GT</div>
+                <span class="tag online">Listo</span>
+              </div>
+              <div class="player-status" style="color:var(--yellow)">👑 Host</div>
+            </div>
+            <div class="player-card ready">
+              <div class="player-avatar">M</div>
+              <div>
+                <div class="player-name">MariaDB_Fan</div>
+                <span class="tag online">Listo</span>
+              </div>
+              <div class="player-status"></div>
+            </div>
+            <div class="player-card">
+              <div class="player-avatar">C</div>
+              <div>
+                <div class="player-name">Carlos_Dev</div>
+                <span class="tag waiting">Esperando</span>
+              </div>
+              <div class="player-status"></div>
+            </div>
+            <div class="player-card" style="border-style:dashed;opacity:0.4;">
+              <div class="player-avatar">?</div>
+              <div>
+                <div class="player-name" style="color:var(--text-dim)">Esperando jugador...</div>
+              </div>
+            </div>
+            <div class="player-card" style="border-style:dashed;opacity:0.25;">
+              <div class="player-avatar">?</div>
+              <div>
+                <div class="player-name" style="color:var(--text-dim)">Esperando jugador...</div>
+              </div>
+            </div>
+          </div>
+          <div class="lobby-actions">
+            <button class="btn-cyber" style="flex:1">Iniciar Partida</button>
+            <button class="btn-cyber magenta" style="flex:0.6">Salir</button>
+          </div>
+        </div>
+        ${mobile ? '' : `
+        <div class="lobby-sidebar">
+          <h4>Config. de Sala</h4>
+          <div class="setting-row">
+            <span>Jugadores</span>
+            <span class="setting-val">3 / 5</span>
+          </div>
+          <div class="setting-row">
+            <span>Modo</span>
+            <span class="setting-val">Detective</span>
+          </div>
+          <div class="setting-row">
+            <span>Duración Chat</span>
+            <span class="setting-val">5 min</span>
+          </div>
+          <div class="setting-row">
+            <span>Tiempo Voto</span>
+            <span class="setting-val">60 seg</span>
+          </div>
+          <div class="setting-row">
+            <span>Tema</span>
+            <span class="setting-val">Aleatorio</span>
+          </div>
+        </div>
+        `}
+      </div>
+      <div class="screen-label">SCR_02 — LOBBY</div>
+    </div>
+  `,
+
+  game: (mobile) => `
+    <div class="s-game">
+      <div class="scanline"></div>
+      <div class="game-sidebar-left">
+        ${mobile ? `
+          <div style="flex-shrink:0;">
+            <span class="phase-indicator" style="margin:0;font-size:9px;">FASE 2</span>
+            <span style="font-family:var(--font-mono);font-size:11px;color:var(--cyan);margin-left:6px;">Debate libre</span>
+          </div>
+          <div class="timer-display" style="margin-left:auto;">2:34</div>
+        ` : `
+          <div class="phase-indicator">Fase 2 de 3</div>
+          <div class="phase-title">Debate Libre</div>
+          <div class="phase-topic">🎯 Tema: "¿La IA reemplazará a los programadores?"</div>
+          <div class="timer-display">2:34</div>
+          <div style="font-family:var(--font-display);font-size:10px;letter-spacing:2px;color:var(--text-dim);margin-bottom:10px;">JUGADORES</div>
+          <div class="sidebar-players">
+            <div class="sp-item"><div class="sp-dot"></div> Jugador_Alpha</div>
+            <div class="sp-item"><div class="sp-dot typing"></div> Jugador_Beta <span style="font-size:10px;color:var(--yellow);margin-left:auto;">typing...</span></div>
+            <div class="sp-item"><div class="sp-dot"></div> Jugador_Gamma</div>
+            <div class="sp-item"><div class="sp-dot"></div> Jugador_Delta</div>
+          </div>
+        `}
+      </div>
+
+      <div class="game-chat">
+        <div class="chat-messages">
+          <div style="text-align:center;padding:12px;font-family:var(--font-mono);font-size:11px;color:var(--magenta);background:var(--bg-card);border-radius:8px;border:1px solid var(--magenta-dim);">
+            🤖 IA Maestra: Fase 2 — Debate libre sobre el tema. Tienen 3 minutos. ¡Detecten al impostor!
+          </div>
+
+          <div class="chat-msg">
+            <div class="msg-avatar">α</div>
+            <div class="msg-bubble">
+              <div class="msg-name">Jugador_Alpha</div>
+              Yo creo que la IA va a ayudar, no reemplazar. Es como cuando salieron las calculadoras y los matemáticos siguen existiendo.
+            </div>
+          </div>
+
+          <div class="chat-msg">
+            <div class="msg-avatar">β</div>
+            <div class="msg-bubble">
+              <div class="msg-name">Jugador_Beta</div>
+              Hmm no sé, yo he visto a ChatGPT escribir código mejor que algunos de mis compañeros de clase jajaja 😅
+            </div>
+          </div>
+
+          <div class="chat-msg self">
+            <div class="msg-avatar" style="border-color:var(--cyan);color:var(--cyan);">γ</div>
+            <div class="msg-bubble">
+              <div class="msg-name" style="color:var(--cyan);">Tú (Jugador_Gamma)</div>
+              Pero una cosa es generar código y otra es entender el problema del cliente. La IA no va a ir a reuniones a aguantar stakeholders 😂
+            </div>
+          </div>
+
+          <div class="chat-msg">
+            <div class="msg-avatar">δ</div>
+            <div class="msg-bubble">
+              <div class="msg-name">Jugador_Delta</div>
+              Es un buen punto. Aunque los modelos cada vez son mejores entendiendo contexto. En 5 años va a ser muy diferente.
+            </div>
+          </div>
+
+          <div class="chat-msg">
+            <div class="msg-avatar">α</div>
+            <div class="msg-bubble">
+              <div class="msg-name">Jugador_Alpha</div>
+              Delta suena muy formal... 🤔 ¿Sos la IA?
+            </div>
+          </div>
+        </div>
+        <div class="chat-input-bar">
+          <input type="text" placeholder="Escribe tu mensaje..." />
+          <button class="send-btn">▶</button>
+        </div>
+      </div>
+
+      ${mobile ? '' : `
+      <div class="game-sidebar-right">
+        <div style="font-family:var(--font-display);font-size:10px;letter-spacing:2px;color:var(--text-dim);margin-bottom:10px;">REGLAS</div>
+        <div class="rules-box">
+          <strong>Objetivo:</strong> Descubrir quién es la IA.<br/><br/>
+          <strong>Reglas:</strong><br/>
+          • Debate el tema con todos<br/>
+          • Observa patrones de escritura<br/>
+          • No revelar tu identidad real<br/><br/>
+          <strong>Tip:</strong> Haz preguntas personales — la IA puede fallar en detalles humanos.
+        </div>
+        <div style="margin-top:16px;font-family:var(--font-display);font-size:10px;letter-spacing:2px;color:var(--text-dim);margin-bottom:8px;">SOSPECHAS</div>
+        <div style="display:flex;flex-direction:column;gap:6px;">
+          <div style="display:flex;justify-content:space-between;font-size:12px;padding:6px 8px;background:var(--bg-card);border-radius:4px;">
+            <span>Alpha</span><span style="color:var(--green);">●●○○○</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:12px;padding:6px 8px;background:var(--bg-card);border-radius:4px;">
+            <span>Beta</span><span style="color:var(--green);">●○○○○</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:12px;padding:6px 8px;background:var(--bg-card);border-radius:4px;">
+            <span>Delta</span><span style="color:var(--red);">●●●●○</span>
+          </div>
+        </div>
+      </div>
+      `}
+      <div class="screen-label">SCR_03 — GAME</div>
+    </div>
+  `,
+
+  voting: (mobile) => `
+    <div class="s-voting">
+      <div class="scanline"></div>
+      <div class="voting-title">FASE DE VOTACIÓN</div>
+      <div class="voting-subtitle">¿Quién crees que es la IA? Selecciona tu sospechoso.</div>
+      <div class="voting-timer">0:47</div>
+      <div class="suspect-grid">
+        <div class="suspect-card">
+          <div class="sc-avatar">α</div>
+          <div class="sc-name">Jugador_Alpha</div>
+          <div class="sc-msgs">14 mensajes</div>
+        </div>
+        <div class="suspect-card selected">
+          <div class="sc-avatar">β</div>
+          <div class="sc-name">Jugador_Beta</div>
+          <div class="sc-msgs">11 mensajes</div>
+        </div>
+        <div class="suspect-card">
+          <div class="sc-avatar">δ</div>
+          <div class="sc-name">Jugador_Delta</div>
+          <div class="sc-msgs">9 mensajes</div>
+        </div>
+      </div>
+      <div class="vote-confirm">
+        <button class="btn-cyber magenta">Confirmar Voto</button>
+      </div>
+      <div class="screen-label">SCR_04 — VOTING</div>
+    </div>
+  `,
+
+  results: (mobile) => `
+    <div class="s-results">
+      <div class="scanline"></div>
+      <div class="results-badge humans-win">¡Humanos Ganan!</div>
+      <div class="results-main-title">LA IA FUE DESCUBIERTA</div>
+      <div class="results-desc">La mayoría identificó correctamente al impostor</div>
+      
+      <div class="reveal-card">
+        <div class="reveal-label">La IA era...</div>
+        <div class="reveal-name">JUGADOR_DELTA</div>
+        <div class="reveal-alias">Powered by LLaMA 3 — Groq API</div>
+      </div>
+
+      <div class="vote-results">
+        <div class="vote-chip">
+          <span>Alpha</span>
+          <span class="arrow">→</span>
+          <span class="voted-for">Delta ✓</span>
+        </div>
+        <div class="vote-chip">
+          <span>Beta</span>
+          <span class="arrow">→</span>
+          <span class="voted-for">Delta ✓</span>
+        </div>
+        <div class="vote-chip">
+          <span>Gamma (tú)</span>
+          <span class="arrow">→</span>
+          <span class="voted-for">Beta ✗</span>
+        </div>
+      </div>
+
+      <div class="analysis-box">
+        <h4>🤖 Análisis de la IA Maestra</h4>
+        <p>
+          <strong style="color:var(--magenta)">Jugador_Delta (IA)</strong> fue detectado principalmente por su uso consistente de estructuras argumentativas formales y la ausencia de coloquialismos guatemaltecos. Mientras los humanos usaron expresiones como "jajaja", "sos" y emojis de forma natural, Delta mantuvo un tono uniformemente neutro. La pregunta directa de Alpha ("¿Sos la IA?") generó una respuesta evasiva que aumentó las sospechas.
+        </p>
+      </div>
+
+      <div class="results-actions">
+        <button class="btn-cyber">Nueva Partida</button>
+        <button class="btn-cyber magenta">Ver Scoreboard</button>
+      </div>
+      <div class="screen-label">SCR_05 — RESULTS</div>
+    </div>
+  `,
+
+  scoreboard: (mobile) => `
+    <div class="s-scoreboard">
+      <div class="scanline"></div>
+      <div class="sb-header">
+        <h3>SCOREBOARD</h3>
+        <div class="sb-tabs">
+          <button class="active">Global</button>
+          <button>Semanal</button>
+          <button>Amigos</button>
+        </div>
+      </div>
+      <table class="sb-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Jugador</th>
+            <th>Puntos</th>
+            <th>${mobile ? 'W%' : 'Win Rate'}</th>
+            <th>${mobile ? 'J' : 'Partidas'}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="sb-rank r1">1</span></td>
+            <td><div class="sb-player-cell"><div class="sb-avatar">S</div> Sherlock_GT</div></td>
+            <td><span class="sb-score">2,840</span></td>
+            <td><span class="sb-winrate">78%</span></td>
+            <td>45</td>
+          </tr>
+          <tr>
+            <td><span class="sb-rank r2">2</span></td>
+            <td><div class="sb-player-cell"><div class="sb-avatar">N</div> NeuralNinja</div></td>
+            <td><span class="sb-score">2,615</span></td>
+            <td><span class="sb-winrate">72%</span></td>
+            <td>38</td>
+          </tr>
+          <tr>
+            <td><span class="sb-rank r3">3</span></td>
+            <td><div class="sb-player-cell"><div class="sb-avatar">E</div> Erick_GT</div></td>
+            <td><span class="sb-score">2,390</span></td>
+            <td><span class="sb-winrate">69%</span></td>
+            <td>52</td>
+          </tr>
+          <tr>
+            <td><span class="sb-rank">4</span></td>
+            <td><div class="sb-player-cell"><div class="sb-avatar">M</div> MariaDB_Fan</div></td>
+            <td><span class="sb-score">1,980</span></td>
+            <td><span class="sb-winrate">61%</span></td>
+            <td>30</td>
+          </tr>
+          <tr>
+            <td><span class="sb-rank">5</span></td>
+            <td><div class="sb-player-cell"><div class="sb-avatar">C</div> CodeBreaker</div></td>
+            <td><span class="sb-score">1,750</span></td>
+            <td><span class="sb-winrate">58%</span></td>
+            <td>28</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="screen-label">SCR_06 — SCOREBOARD</div>
+    </div>
+  `
+};
+
+let currentScreen = 'home';
+let currentDevice = 'web';
+
+const deviceToggle = document.getElementById('deviceToggle');
+const screenNav = document.getElementById('screenNav');
+const deviceFrame = document.getElementById('deviceFrame');
+const screenContent = document.getElementById('screenContent');
+
+function render() {
+  const isMobile = currentDevice === 'mobile';
+  deviceFrame.className = `device-frame ${currentDevice}`;
+  screenContent.innerHTML = screens[currentScreen](isMobile);
+}
+
+deviceToggle.addEventListener('click', (e) => {
+  if (e.target.tagName !== 'BUTTON') return;
+  currentDevice = e.target.dataset.device;
+  deviceToggle.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+  e.target.classList.add('active');
+  render();
+});
+
+screenNav.addEventListener('click', (e) => {
+  if (e.target.tagName !== 'BUTTON') return;
+  currentScreen = e.target.dataset.screen;
+  screenNav.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+  e.target.classList.add('active');
+  render();
+});
+
+render();
+</script>
+</body>
+</html>

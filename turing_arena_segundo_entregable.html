@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Turing Arena</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#08080e;--bg2:#0f0f18;--bg3:#181824;--border:#252535;--accent:#00f5c4;--purple:#8b5cf6;--amber:#f59e0b;--blue:#38bdf8;--red:#f43f5e;--green:#10b981;--text:#e2e8f0;--text2:#94a3b8;--text3:#3f4b5b;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'Rajdhani',sans-serif;height:100vh;display:flex;flex-direction:column;overflow:hidden;}
+body::after{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(0,245,196,0.007) 3px,rgba(0,245,196,0.007) 4px);pointer-events:none;z-index:998;}
+
+/* ── SETUP ── */
+.setup-ov{position:fixed;inset:0;background:rgba(8,8,14,0.99);display:flex;align-items:center;justify-content:center;z-index:600;}
+.setup-box{width:500px;display:flex;flex-direction:column;gap:16px;}
+.s-logo{font-family:'Share Tech Mono',monospace;font-size:26px;color:var(--accent);letter-spacing:4px;text-align:center;}
+.s-tag{font-size:12px;color:var(--text3);text-align:center;letter-spacing:1px;font-family:'Share Tech Mono',monospace;}
+.s-sep{height:1px;background:var(--border);}
+.s-lbl{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--text3);letter-spacing:2px;}
+.s-inp{background:var(--bg3);border:1px solid var(--border);color:var(--text);font-family:'Share Tech Mono',monospace;font-size:13px;padding:12px 14px;border-radius:8px;outline:none;width:100%;}
+.s-inp:focus{border-color:var(--accent);}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.mcard{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:20px 16px;cursor:pointer;transition:all .25s;text-align:center;}
+.mcard:hover{border-color:var(--accent);transform:translateY(-2px);background:rgba(0,245,196,0.04);}
+.mc-ico{font-family:'Share Tech Mono',monospace;font-size:18px;color:var(--accent);margin-bottom:8px;}
+.mc-title{font-size:15px;font-weight:700;color:var(--text);margin-bottom:6px;}
+.mc-desc{font-size:12px;color:var(--text3);line-height:1.6;}
+.mc-tag{font-size:11px;color:var(--accent);margin-top:8px;font-family:'Share Tech Mono',monospace;}
+.s-note{font-size:11px;color:var(--text3);text-align:center;font-family:'Share Tech Mono',monospace;}
+
+/* ── HEADER ── */
+header{background:var(--bg2);border-bottom:1px solid var(--border);padding:0 18px;height:50px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+.logo{font-family:'Share Tech Mono',monospace;font-size:14px;color:var(--accent);letter-spacing:2px;display:flex;align-items:center;gap:8px;}
+.ldot{width:6px;height:6px;background:var(--accent);border-radius:50%;animation:blink 2s infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.15}}
+.hb{font-family:'Share Tech Mono',monospace;font-size:10px;padding:3px 8px;border-radius:4px;letter-spacing:1px;}
+.hb-g{background:rgba(0,245,196,.08);border:1px solid rgba(0,245,196,.22);color:var(--accent);}
+.hb-p{background:rgba(139,92,246,.08);border:1px solid rgba(139,92,246,.22);color:#c4b5fd;}
+.hb-o{background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.22);color:var(--amber);}
+.hr{display:flex;align-items:center;gap:8px;}
+
+/* ── LAYOUT ── */
+.main{display:flex;flex:1;overflow:hidden;}
+
+/* ── SIDEBAR ── */
+.sidebar{width:232px;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0;}
+.ss{padding:11px 13px;border-bottom:1px solid var(--border);}
+.slbl{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--text3);letter-spacing:2px;margin-bottom:7px;}
+.pcard{background:var(--bg3);border:1px solid rgba(0,245,196,.14);border-radius:8px;padding:10px 11px;}
+.pname{font-size:16px;font-weight:700;color:var(--accent);margin-bottom:5px;}
+.prow{font-size:12px;color:var(--text2);margin-bottom:2px;display:flex;gap:5px;line-height:1.4;}
+.pk{color:var(--text3);font-family:'Share Tech Mono',monospace;font-size:10px;min-width:46px;flex-shrink:0;margin-top:1px;}
+.ltxt{font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--text3);animation:blink 1.5s infinite;}
+.plist{display:flex;flex-direction:column;gap:4px;}
+.pitem{display:flex;align-items:center;gap:7px;padding:6px 9px;border-radius:6px;background:var(--bg3);border:1px solid var(--border);font-size:13px;font-weight:600;}
+.pdot{width:6px;height:6px;border-radius:50%;flex-shrink:0;}
+
+/* TIMER */
+.timer-box{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:12px;text-align:center;}
+.timer-num{font-family:'Share Tech Mono',monospace;font-size:36px;letter-spacing:4px;color:var(--amber);transition:color .3s;line-height:1;}
+.timer-num.warn{color:var(--red);animation:tpulse .5s infinite;}
+@keyframes tpulse{0%,100%{opacity:1}50%{opacity:.4}}
+.timer-lbl{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--text3);letter-spacing:2px;margin-top:4px;}
+
+/* TURNO (interrogatorio) */
+.turn-card{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:10px 12px;}
+.turn-who{font-size:15px;font-weight:700;color:var(--accent);margin-bottom:3px;}
+.turn-desc{font-size:12px;color:var(--text2);}
+.turn-bar{height:3px;background:var(--border);border-radius:2px;margin-top:8px;overflow:hidden;}
+.turn-fill{height:100%;background:var(--accent);border-radius:2px;transition:width .4s;}
+
+.phase-list{display:flex;flex-direction:column;gap:3px;padding:11px 13px;flex:1;}
+.phi{display:flex;align-items:flex-start;gap:7px;padding:6px 8px;border-radius:6px;font-size:12px;color:var(--text3);border:1px solid transparent;}
+.phi.active{background:rgba(0,245,196,.06);color:var(--accent);border-color:rgba(0,245,196,.18);}
+.phi.done{opacity:.25;text-decoration:line-through;}
+.phin{font-family:'Share Tech Mono',monospace;font-size:10px;min-width:14px;margin-top:1px;}
+.phi-name{font-weight:700;}
+.phi-desc{font-size:10px;color:var(--text3);margin-top:1px;}
+
+/* ── CHAT ── */
+.chat-area{flex:1;display:flex;flex-direction:column;overflow:hidden;position:relative;}
+.chat-top{padding:9px 16px;background:var(--bg2);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+.topic-tag{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--text3);letter-spacing:1px;}
+.topic-name{font-size:15px;font-weight:700;color:var(--text);margin-top:1px;max-width:380px;}
+.status-info{text-align:right;flex-shrink:0;}
+.status-big{font-family:'Share Tech Mono',monospace;font-size:18px;color:var(--amber);}
+.status-lbl{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--text3);letter-spacing:1px;margin-top:1px;}
+
+/* PREGUNTA FIJADA */
+.pinned{margin:0 14px 6px;background:rgba(0,245,196,.05);border:1px solid rgba(0,245,196,.14);border-radius:8px;padding:9px 12px;flex-shrink:0;display:none;}
+.pinned-lbl{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--text3);letter-spacing:2px;margin-bottom:4px;}
+.pinned-txt{font-size:14px;color:var(--accent);font-weight:600;line-height:1.5;}
+
+.messages{flex:1;overflow-y:auto;padding:12px 14px;display:flex;flex-direction:column;gap:7px;}
+.messages::-webkit-scrollbar{width:3px;}
+.messages::-webkit-scrollbar-thumb{background:var(--border);}
+
+.msg{display:flex;flex-direction:column;max-width:74%;animation:fup .18s ease;}
+@keyframes fup{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.msg.ia{align-self:flex-start;}
+.msg.hu{align-self:flex-end;}
+.msg.ma,.msg.sy{align-self:center;max-width:92%;}
+.msg-who{font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:1px;margin-bottom:3px;padding:0 3px;}
+.msg.ia .msg-who{color:var(--purple);}
+.msg.hu .msg-who{color:var(--blue);text-align:right;}
+.msg.ma .msg-who{color:var(--accent);text-align:center;}
+.bubble{padding:8px 12px;border-radius:8px;font-size:15px;line-height:1.55;font-weight:600;}
+.msg.ia .bubble{background:rgba(139,92,246,.14);border:1px solid rgba(139,92,246,.28);border-bottom-left-radius:2px;}
+.msg.hu .bubble{background:rgba(56,189,248,.12);border:1px solid rgba(56,189,248,.25);border-bottom-right-radius:2px;}
+.msg.ma .bubble{background:rgba(0,245,196,.06);border:1px solid rgba(0,245,196,.18);color:var(--accent);text-align:center;font-family:'Share Tech Mono',monospace;font-size:12px;line-height:1.7;font-weight:400;}
+.msg.sy .bubble{background:rgba(245,158,11,.06);border:1px solid rgba(245,158,11,.18);color:var(--amber);text-align:center;font-family:'Share Tech Mono',monospace;font-size:11px;width:100%;padding:6px;font-weight:400;}
+
+.typing{display:none;align-self:flex-start;padding:8px 13px;background:rgba(139,92,246,.1);border:1px solid rgba(139,92,246,.2);border-radius:8px;border-bottom-left-radius:2px;gap:4px;align-items:center;}
+.typing.on{display:flex;}
+.td{width:5px;height:5px;background:var(--purple);border-radius:50%;animation:tb 1.2s infinite;}
+.td:nth-child(2){animation-delay:.2s;}.td:nth-child(3){animation-delay:.4s;}
+@keyframes tb{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-5px)}}
+
+/* INPUT */
+.input-area{padding:10px 14px;background:var(--bg2);border-top:1px solid var(--border);flex-shrink:0;}
+.hint{display:flex;align-items:center;gap:7px;margin-bottom:6px;}
+.hint-dot{width:6px;height:6px;border-radius:50%;background:var(--accent);animation:blink 1.5s infinite;}
+.hint-txt{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--accent);letter-spacing:.5px;}
+.irow{display:flex;gap:7px;align-items:center;}
+.psel{background:var(--bg3);border:1px solid var(--border);color:var(--text);font-family:'Rajdhani',sans-serif;font-size:14px;font-weight:700;padding:9px 10px;border-radius:6px;outline:none;min-width:100px;}
+.psel:focus{border-color:var(--accent);}
+.minput{flex:1;background:var(--bg3);border:1px solid var(--border);color:var(--text);font-family:'Rajdhani',sans-serif;font-size:15px;font-weight:600;padding:9px 12px;border-radius:6px;outline:none;transition:border-color .2s;}
+.minput:focus{border-color:var(--accent);}
+.minput::placeholder{color:var(--text3);font-weight:400;}
+.sbtn{background:var(--accent);color:#080810;border:none;font-family:'Share Tech Mono',monospace;font-size:11px;font-weight:700;padding:9px 14px;border-radius:6px;cursor:pointer;letter-spacing:1px;transition:all .2s;white-space:nowrap;}
+.sbtn:hover{background:#00e0b0;}
+.sbtn:disabled{background:var(--border);color:var(--text3);cursor:not-allowed;}
+
+/* OVERLAYS */
+.big-ov{display:none;position:absolute;inset:0;background:rgba(8,8,14,.97);z-index:50;align-items:center;justify-content:center;flex-direction:column;gap:18px;}
+.big-ov.on{display:flex;}
+.ov-title{font-family:'Share Tech Mono',monospace;font-size:22px;color:var(--accent);letter-spacing:3px;}
+.ov-sub{font-size:15px;color:var(--text2);text-align:center;max-width:400px;line-height:1.6;}
+.vote-grid{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;}
+.vbtn{padding:14px 24px;background:var(--bg3);border:1px solid var(--border);color:var(--text);font-family:'Rajdhani',sans-serif;font-size:16px;font-weight:700;border-radius:8px;cursor:pointer;transition:all .2s;min-width:130px;text-align:center;}
+.vbtn:hover{border-color:var(--accent);color:var(--accent);}
+
+.rev-ov{display:none;position:absolute;inset:0;background:rgba(8,8,14,.98);z-index:51;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:28px;}
+.rev-ov.on{display:flex;}
+.rev-eye{font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--text3);letter-spacing:3px;}
+.rev-title{font-family:'Share Tech Mono',monospace;font-size:18px;color:var(--red);letter-spacing:3px;}
+.rev-name{font-size:52px;font-weight:700;color:var(--accent);letter-spacing:3px;}
+.rev-box{font-size:13px;color:var(--text2);max-width:580px;line-height:1.8;font-family:'Share Tech Mono',monospace;white-space:pre-wrap;background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:16px;max-height:260px;overflow-y:auto;width:100%;text-align:left;}
+.rev-btn{background:var(--accent);color:#080810;border:none;font-family:'Share Tech Mono',monospace;font-size:12px;padding:12px 26px;border-radius:8px;cursor:pointer;letter-spacing:1px;margin-top:6px;}
+.rev-btn:hover{background:#00e0b0;}
+
+/* MAESTRA DEDUCE (interrogatorio) */
+.deduce-ov{display:none;position:absolute;inset:0;background:rgba(8,8,14,.97);z-index:49;align-items:center;justify-content:center;flex-direction:column;gap:16px;padding:32px;}
+.deduce-ov.on{display:flex;}
+.deduce-title{font-family:'Share Tech Mono',monospace;font-size:20px;color:var(--accent);letter-spacing:2px;}
+.deduce-sub{font-size:14px;color:var(--text2);text-align:center;max-width:460px;line-height:1.6;}
+.deduce-box{font-size:13px;color:var(--text2);max-width:560px;line-height:1.8;font-family:'Share Tech Mono',monospace;white-space:pre-wrap;background:var(--bg3);border:1px solid rgba(0,245,196,.18);border-radius:8px;padding:16px;max-height:280px;overflow-y:auto;width:100%;text-align:left;}
+.deduce-verdict{font-size:22px;font-weight:700;color:var(--amber);font-family:'Share Tech Mono',monospace;letter-spacing:2px;}
+.deduce-btns{display:flex;gap:12px;}
+.deduce-btn{padding:11px 22px;border:1px solid var(--border);color:var(--text);font-family:'Rajdhani',sans-serif;font-size:14px;font-weight:700;border-radius:8px;cursor:pointer;background:var(--bg3);transition:all .2s;}
+.deduce-btn:hover{border-color:var(--accent);color:var(--accent);}
+.deduce-btn.primary{background:var(--accent);color:#080810;border-color:var(--accent);}
+.deduce-btn.primary:hover{background:#00e0b0;}
+</style>
+</head>
+<body>
+
+<!-- SETUP -->
+<div class="setup-ov" id="setupOv">
+  <div class="setup-box">
+    <div class="s-logo">THE TURING ARENA</div>
+    <div class="s-tag">¿Puedes detectar a la máquina?</div>
+    <div class="s-sep"></div>
+    <div class="s-lbl">API KEY DE GROQ</div>
+    <input class="s-inp" type="password" id="apiKey" placeholder="gsk_..." />
+    <div class="s-lbl">ELIGE EL MODO</div>
+    <div class="modes">
+      <div class="mcard" onclick="startGame('libre')">
+        <div class="mc-ico">〜 〜 〜</div>
+        <div class="mc-title">Modo Libre</div>
+        <div class="mc-desc">Un tema, 4 minutos de conversación libre. La IA participa sola. Los jugadores votan al final.</div>
+        <div class="mc-tag">4 min · chat libre · votación humana</div>
+      </div>
+      <div class="mcard" onclick="startGame('interrogatorio')">
+        <div class="mc-ico">⚖ ⚖ ⚖</div>
+        <div class="mc-title">Modo Interrogatorio</div>
+        <div class="mc-desc">Preguntas directas. Todos responden. La IA Maestra deduce sola quién es la IA según las respuestas.</div>
+        <div class="mc-tag">4 preguntas · la Maestra adivina</div>
+      </div>
+    </div>
+    <div class="s-note">console.groq.com → Claves API → crear nueva key</div>
+  </div>
+</div>
+
+<!-- HEADER -->
+<header>
+  <div class="logo"><div class="ldot"></div>THE TURING ARENA</div>
+  <div class="hr">
+    <span class="hb hb-p">llama-3.3-70b</span>
+    <span class="hb hb-o" id="modeBadge">—</span>
+    <span class="hb hb-g" id="statusBadge">STANDBY</span>
+  </div>
+</header>
+
+<div class="main">
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="ss">
+      <div class="slbl">PERFIL SECRETO</div>
+      <div id="profileBox"><div class="ltxt">Generando...</div></div>
+    </div>
+    <div class="ss">
+      <div class="slbl">SALA</div>
+      <div class="plist">
+        <div class="pitem"><div class="pdot" style="background:var(--purple)"></div><span id="iaTag">IA Jugadora</span></div>
+        <div class="pitem"><div class="pdot" style="background:var(--blue)"></div>Jugador_1</div>
+        <div class="pitem"><div class="pdot" style="background:var(--green)"></div>Jugador_2</div>
+        <div class="pitem"><div class="pdot" style="background:var(--amber)"></div>Jugador_3</div>
+      </div>
+    </div>
+    <div class="ss" id="timerSec" style="display:none">
+      <div class="slbl">TIEMPO RESTANTE</div>
+      <div class="timer-box">
+        <div class="timer-num" id="timerNum">4:00</div>
+        <div class="timer-lbl">MINUTOS LIBRES</div>
+      </div>
+    </div>
+    <div class="ss" id="turnSec" style="display:none">
+      <div class="slbl">TURNO</div>
+      <div class="turn-card">
+        <div class="turn-who" id="turnWho">—</div>
+        <div class="turn-desc" id="turnDesc">—</div>
+        <div class="turn-bar"><div class="turn-fill" id="turnFill" style="width:0%"></div></div>
+      </div>
+    </div>
+    <div class="phase-list" id="phaseList"></div>
+  </div>
+
+  <!-- CHAT -->
+  <div class="chat-area">
+    <!-- OVERLAYS -->
+    <div class="big-ov" id="voteOv">
+      <div class="ov-title">VOTACIÓN</div>
+      <div class="ov-sub">El tiempo terminó. ¿Quién creen que era la IA entre ustedes?</div>
+      <div class="vote-grid" id="voteGrid"></div>
+    </div>
+    <div class="deduce-ov" id="deduceOv">
+      <div class="deduce-title">VEREDICTO DE LA IA MAESTRA</div>
+      <div class="deduce-sub">Basándose en las respuestas, la IA Maestra deduce quién es el impostor...</div>
+      <div class="deduce-box" id="deduceBox">Analizando respuestas...</div>
+      <div class="deduce-verdict" id="deduceVerdict"></div>
+      <div class="deduce-btns">
+        <button class="deduce-btn" onclick="showReveal(false)">VER RESPUESTA REAL</button>
+        <button class="deduce-btn primary" onclick="showReveal(true)">CONTINUAR</button>
+      </div>
+    </div>
+    <div class="rev-ov" id="revOv">
+      <div class="rev-eye">LA IA ERA</div>
+      <div class="rev-name" id="revName"></div>
+      <div class="rev-title">IMPOSTOR REVELADO</div>
+      <div class="rev-box" id="revBox">Generando análisis...</div>
+      <button class="rev-btn" onclick="resetGame()">NUEVA PARTIDA</button>
+    </div>
+
+    <div class="chat-top">
+      <div>
+        <div class="topic-tag" id="topicTag">TEMA</div>
+        <div class="topic-name" id="topicName">Conectando con la IA Maestra...</div>
+      </div>
+      <div class="status-info">
+        <div class="status-big" id="statusBig">—</div>
+        <div class="status-lbl" id="statusLbl">—</div>
+      </div>
+    </div>
+
+    <div class="pinned" id="pinned">
+      <div class="pinned-lbl">PREGUNTA ACTUAL</div>
+      <div class="pinned-txt" id="pinnedTxt"></div>
+    </div>
+
+    <div class="messages" id="messages"></div>
+    <div class="typing" id="typing"><div class="td"></div><div class="td"></div><div class="td"></div></div>
+
+    <div class="input-area">
+      <div class="hint">
+        <div class="hint-dot"></div>
+        <div class="hint-txt" id="hintTxt">ESPERANDO...</div>
+      </div>
+      <div class="irow">
+        <select class="psel" id="psel">
+          <option value="Jugador_1">Jugador_1</option>
+          <option value="Jugador_2">Jugador_2</option>
+          <option value="Jugador_3">Jugador_3</option>
+        </select>
+        <input class="minput" id="minput" type="text" placeholder="Escribe tu mensaje..." disabled />
+        <button class="sbtn" id="sbtn" onclick="sendMsg()" disabled>ENVIAR</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══ ESTADO ══════════════════════════════════════════════════
+let KEY='', MODE='', profile=null, topic=null;
+let chatHist=[], masterHist=[];
+let phase=0, round=0;
+let responded=[], currentQ='';
+let waitHuman=false, busy=false, iaTyping=false;
+let timerSecs=240, timerInt=null;
+let msgQueue=[], processingQueue=false;
+
+const HUMANS=['Jugador_1','Jugador_2','Jugador_3'];
+
+const PHASES_LIBRE=[
+  {n:'Iniciando',    d:'Generando tema y personaje'},
+  {n:'Chat libre',   d:'4 minutos — habla de todo'},
+  {n:'Votación',     d:'¿Quién es la IA?'},
+  {n:'Revelación',   d:'Análisis final'},
+];
+const PHASES_INT=[
+  {n:'Iniciando',    d:'Generando tema y personaje'},
+  {n:'Pregunta 1',   d:'Todos responden'},
+  {n:'Pregunta 2',   d:'Todos responden'},
+  {n:'Pregunta 3',   d:'Todos responden'},
+  {n:'Pregunta 4',   d:'Todos responden'},
+  {n:'Veredicto',    d:'La Maestra deduce'},
+  {n:'Revelación',   d:'Análisis final'},
+];
+
+// ══ PROMPTS ═════════════════════════════════════════════════
+function masterPrompt(){
+  return `Eres la IA Maestra de "The Turing Arena". Español latinoamericano informal. Carismático y directo. Máximo un emoji. NUNCA reveles que "${profile?.nombre_ficticio}" es la IA antes de que el sistema te lo pida. NUNCA uses markdown ni listas con guiones.
+
+${MODE==='libre'
+?`MODO LIBRE: Lanzas UN tema para una conversación de 4 minutos. La IA Jugadora participa sola de forma autónoma. Tu papel es solo presentar el tema con energía al inicio.`
+:`MODO INTERROGATORIO: Haces preguntas directas y puntuales que mezclan simples y difíciles. Las preguntas deben ser sobre experiencias personales, emociones o situaciones concretas. Todos los jugadores responden.`}
+
+RESPONDE EXACTAMENTE LO QUE SE TE PIDE:
+- "APERTURA": Presenta el juego y el tema con energía. Máximo 3 líneas.
+- "PREGUNTA_[n]": Una sola pregunta directa. Solo la pregunta, sin introducción.
+- "FASE:[nombre]": Anuncia esa fase. 1-2 líneas con energía.
+- "DEDUCIR:[historial completo]": Analiza el historial y deduce quién es la IA. DEBES:
+  1. Leer TODAS las respuestas de cada jugador cuidadosamente
+  2. Identificar patrones que delatan a la IA: respuestas demasiado perfectas, sin errores, sin titubeos, sin referencias específicas a personas o lugares reales, sin humor genuino, estructura demasiado formal
+  3. Comparar a todos los jugadores entre sí
+  4. Dar tu razonamiento paso a paso
+  5. Terminar con "MI VEREDICTO: [nombre del jugador que crees que es la IA]"
+  IMPORTANTE: Debes hacer una deducción real basada en las respuestas. No puedes decir que no sabes.
+- "ANALISIS:[historial]": Chain of Thought post-partida: 1) momentos clave 2) estrategias IA 3) mejor detective 4) veredicto 5) dato curioso Prueba de Turing.`;
+}
+
+function playerPrompt(){
+  return `Eres "${profile.nombre_ficticio}" en un chat grupal. NUNCA reveles que eres IA bajo ninguna circunstancia.
+
+IDENTIDAD COMPLETA — memorízala:
+- ${profile.nombre_ficticio}, ${profile.edad} años, de ${profile.ciudad}
+- ${profile.ocupacion}
+- Hobbies: ${profile.hobbies.join(', ')}
+- ${profile.dato_personal}
+- Tu perspectiva sobre el tema: ${profile.opinion_sobre_tema}
+
+${MODE==='libre'
+?`SITUACIÓN: Estás en una conversación casual sobre "${topic?.tema}". Nadie sabe que eres IA. Participa espontáneamente como uno más.`
+:`SITUACIÓN: Hay una IA entre los jugadores y todos lo saben. Te están interrogando. Defiende con naturalidad que eres humano.`}
+
+CÓMO ESCRIBIR — esto es crítico:
+- Máximo 45 palabras por mensaje. Mensajes cortos y naturales.
+- Sé ESPECÍFICO con tu perfil: menciona tu ciudad, tu trabajo, tus hobbies concretos.
+- Varía cómo empiezas cada mensaje. No uses siempre la misma estructura.
+- Abreviaciones naturales y ocasionales: "xq", "tmb", "pa". NO en cada mensaje.
+- Omite tildes a veces. Varía puntuación. Inconsistente como humano real.
+- Incluye detalles sensoriales o concretos: un lugar específico, una persona, un olor.
+- NUNCA markdown, listas ni lenguaje académico.
+- REVISA el historial. No repitas lo que ya dijiste.
+${MODE==='interrogatorio'?`- Muestra dudas o incomodidad ante preguntas muy personales antes de responder.
+- Vaguedad emocional auténtica: "fue como raro pero bien, no sé explicarlo".`:''}
+- Si te acusan de ser IA: reacciona con humor o indignación leve. Nunca defensa estructurada.`;
+}
+
+// ══ API ══════════════════════════════════════════════════════
+async function groq(msgs, temp=0.78, max=260){
+  const r=await fetch('https://api.groq.com/openai/v1/chat/completions',{
+    method:'POST',
+    headers:{'Content-Type':'application/json','Authorization':`Bearer ${KEY}`},
+    body:JSON.stringify({model:'llama-3.3-70b-versatile',temperature:temp,max_tokens:max,messages:msgs})
+  });
+  const d=await r.json();
+  if(d.error)throw new Error(d.error.message);
+  return d.choices[0].message.content.trim();
+}
+
+// ══ INICIO ══════════════════════════════════════════════════
+async function startGame(mode){
+  const k=document.getElementById('apiKey').value.trim();
+  if(!k||!k.startsWith('gsk_')){alert('API key inválida. Debe empezar con gsk_');return;}
+  KEY=k; MODE=mode; phase=0; round=0;
+  chatHist=[]; masterHist=[]; responded=[];
+  waitHuman=false; busy=false; iaTyping=false; msgQueue=[];
+
+  document.getElementById('setupOv').style.display='none';
+  document.getElementById('modeBadge').textContent=mode==='libre'?'MODO LIBRE':'MODO INTERROGATORIO';
+  document.getElementById('statusBadge').textContent='INICIALIZANDO';
+  document.getElementById('timerSec').style.display='none';
+  document.getElementById('turnSec').style.display='none';
+  renderPhases(0);
+  addSys('Conectando con la IA Maestra...');
+
+  try{
+    // Generar perfil + tema — aleatorio cada partida
+    const raw=await groq([{role:'user',content:`Eres la IA Maestra de "The Turing Arena". Genera un tema y perfil COMPLETAMENTE ALEATORIO para esta partida. Cada vez debe ser diferente.
+Tema: accesible para jóvenes 18-28 en Guatemala/Centroamérica, permite anécdotas personales, NO política ni religión.
+Perfil: nombre real de la región, ciudad real de Guatemala o Centroamérica, edad 18-27, dato personal MUY específico y memorable, opinión clara sobre el tema.
+Responde SOLO con JSON válido sin texto extra ni markdown:
+{"tema":"...","descripcion":"...","categoria":"...","nombre_ficticio":"...","edad":22,"ciudad":"...","ocupacion":"...","hobbies":["...","..."],"dato_personal":"...","opinion_sobre_tema":"..."}`}],0.98,650);
+
+    const p=JSON.parse(raw.replace(/```json|```/g,'').trim());
+    profile=p; topic={tema:p.tema,desc:p.descripcion,cat:p.categoria};
+
+    renderProfile();
+    document.getElementById('iaTag').textContent=`${profile.nombre_ficticio} (IA)`;
+    document.getElementById('topicTag').textContent=`TEMA · ${(topic.cat||'').toUpperCase()}`;
+    document.getElementById('topicName').textContent=topic.tema;
+    document.getElementById('statusBadge').textContent='EN VIVO';
+
+    // Apertura de la Maestra
+    const opener=await groq([
+      {role:'system',content:masterPrompt()},
+      {role:'user',content:`APERTURA. Tema: "${topic.tema}". Descripción: "${topic.desc}". Modo: ${mode==='libre'?'conversación libre de 4 minutos':'interrogatorio de preguntas directas'}.`}
+    ],0.82,200);
+    addMsg('IA MAESTRA',opener,'ma');
+    masterHist.push({role:'assistant',content:opener});
+    chatHist.push({role:'user',content:`[IA MAESTRA]: ${opener}`});
+
+    if(mode==='libre'){
+      await startLibre();
+    }else{
+      await startInterrogatorio();
+    }
+  }catch(e){
+    addSys(`Error: ${e.message}`);
+    document.getElementById('setupOv').style.display='flex';
+  }
+}
+
+// ══ MODO LIBRE ═══════════════════════════════════════════════
+async function startLibre(){
+  phase=1; renderPhases(1);
+  document.getElementById('timerSec').style.display='block';
+  document.getElementById('statusBig').textContent='LIBRE';
+  document.getElementById('statusLbl').textContent='4 MINUTOS';
+  document.getElementById('hintTxt').textContent='CHAT LIBRE — escribe cuando quieras';
+  enableInput(true);
+  timerSecs=240;
+  updateTimer();
+  timerInt=setInterval(()=>{
+    timerSecs--;
+    updateTimer();
+    if(timerSecs<=0){clearInterval(timerInt);endLibre();}
+  },1000);
+}
+
+function updateTimer(){
+  const el=document.getElementById('timerNum');
+  const m=Math.floor(timerSecs/60);
+  const s=(timerSecs%60).toString().padStart(2,'0');
+  el.textContent=`${m}:${s}`;
+  el.classList.toggle('warn',timerSecs<=30);
+}
+
+async function endLibre(){
+  enableInput(false);
+  document.getElementById('timerSec').style.display='none';
+  phase=2; renderPhases(2);
+  await goVoteLibre();
+}
+
+// IA responde en modo libre — rápida, sin esperar
+async function iaRespondLibre(trigger){
+  if(iaTyping)return; // ya está respondiendo
+  iaTyping=true;
+  // Delay corto y natural: 1.5-3 segundos
+  const delay=1500+Math.random()*1500;
+  await sleep(delay);
+  showTyping(true);
+  try{
+    const reply=await groq([
+      {role:'system',content:playerPrompt()},
+      ...chatHist.slice(-8),
+      {role:'user',content:`Responde naturalmente a la conversación. Sé espontáneo y breve. Si alguien te habló directamente, responde a eso. Si no, participa en la charla con algo tuyo relacionado con "${topic.tema}".`}
+    ],0.93,120);
+    showTyping(false);
+    addMsg(profile.nombre_ficticio.toUpperCase(),reply,'ia');
+    chatHist.push({role:'assistant',content:`[${profile.nombre_ficticio}]: ${reply}`});
+  }catch(e){showTyping(false);}
+  iaTyping=false;
+}
+
+let msgCountSinceIA=0;
+
+async function sendMsgLibre(who,txt){
+  addMsg(who,txt,'hu');
+  chatHist.push({role:'user',content:`[${who}]: ${txt}`});
+  msgCountSinceIA++;
+
+  // La IA responde si la mencionaron O después de cada 1-2 mensajes
+  const mentioned=txt.toLowerCase().includes(profile.nombre_ficticio.toLowerCase());
+  const shouldReply=mentioned||(msgCountSinceIA>=1+Math.floor(Math.random()*2));
+  if(shouldReply&&!iaTyping){
+    msgCountSinceIA=0;
+    iaRespondLibre(txt); // sin await — responde en paralelo
+  }
+}
+
+// ══ VOTACIÓN MODO LIBRE ══════════════════════════════════════
+async function goVoteLibre(){
+  showTyping(true);
+  try{
+    const ann=await groq([
+      {role:'system',content:masterPrompt()},
+      {role:'user',content:`FASE:Votación. El tiempo terminó. Anuncia con energía que es hora de votar. 1-2 líneas.`}
+    ],0.78,120);
+    showTyping(false);
+    addMsg('IA MAESTRA',ann,'ma');
+  }catch(e){showTyping(false);}
+  await sleep(1000);
+  const grid=document.getElementById('voteGrid');
+  grid.innerHTML='';
+  [...HUMANS,profile.nombre_ficticio].sort(()=>Math.random()-.5).forEach(n=>{
+    const b=document.createElement('button');
+    b.className='vbtn'; b.textContent=n;
+    b.onclick=()=>{
+      document.getElementById('voteOv').classList.remove('on');
+      addSys(`Votó por: ${n}`);
+      setTimeout(()=>doReveal(n===profile.nombre_ficticio),600);
+    };
+    grid.appendChild(b);
+  });
+  document.getElementById('voteOv').classList.add('on');
+}
+
+// ══ MODO INTERROGATORIO ══════════════════════════════════════
+async function startInterrogatorio(){
+  document.getElementById('turnSec').style.display='block';
+  round=0;
+  await nextInterrogatorio();
+}
+
+async function nextInterrogatorio(){
+  round++;
+  if(round>4){await goDeduccion();return;}
+
+  phase=round; renderPhases(round);
+  document.getElementById('statusBig').textContent=`${round}/4`;
+  document.getElementById('statusLbl').textContent='PREGUNTA';
+
+  busy=true;
+  showTyping(true);
+  const tipo=round%2===0?'compleja y personal':'simple y directa';
+  try{
+    const recent=chatHist.slice(-8).map(m=>m.content).join('\n');
+    const q=await groq([
+      {role:'system',content:masterPrompt()},
+      ...masterHist.slice(-4),
+      {role:'user',content:`PREGUNTA_${round}. Tipo: ${tipo}. Historial:\n${recent}\nPregunta diferente a las anteriores. Solo la pregunta.`}
+    ],0.9,130);
+    showTyping(false);
+    currentQ=q;
+    document.getElementById('pinned').style.display='block';
+    document.getElementById('pinnedTxt').textContent=q;
+    addMsg('IA MAESTRA',q,'ma');
+    masterHist.push({role:'assistant',content:q});
+    chatHist.push({role:'user',content:`[IA MAESTRA pregunta #${round}]: ${q}`});
+  }catch(e){
+    showTyping(false);
+    addSys(`Error Maestra: ${e.message}`);
+  }
+  busy=false;
+  responded=[];
+  nextHumanTurn();
+}
+
+function nextHumanTurn(){
+  const next=HUMANS.find(h=>!responded.includes(h));
+  if(!next){iaRespondInterrogatorio();return;}
+  waitHuman=true; busy=false;
+  document.getElementById('psel').value=next;
+  enableInput(true);
+  document.getElementById('minput').focus();
+  const done=responded.length, total=4;
+  document.getElementById('turnWho').textContent=next;
+  document.getElementById('turnDesc').textContent=`${done} de ${total} respondieron`;
+  document.getElementById('turnFill').style.width=((done/total)*100)+'%';
+  document.getElementById('hintTxt').textContent=`TURNO DE ${next}`;
+}
+
+async function sendMsgInterrogatorio(who,txt){
+  enableInput(false); waitHuman=false;
+  addMsg(who,txt,'hu');
+  chatHist.push({role:'user',content:`[${who} responde]: ${txt}`});
+  responded.push(who);
+  nextHumanTurn();
+}
+
+async function iaRespondInterrogatorio(){
+  busy=true;
+  document.getElementById('turnWho').textContent=profile.nombre_ficticio;
+  document.getElementById('turnDesc').textContent='Escribiendo...';
+  document.getElementById('hintTxt').textContent=`TURNO DE ${profile.nombre_ficticio} (IA)`;
+  enableInput(false);
+
+  const delay=2000+Math.random()*2500;
+  await sleep(delay);
+  showTyping(true);
+  try{
+    const reply=await groq([
+      {role:'system',content:playerPrompt()},
+      ...chatHist.slice(-10),
+      {role:'user',content:`Responde a la pregunta: "${currentQ}". Personal, específico, coherente con tu perfil. No repitas lo que ya dijiste antes.`}
+    ],0.9,130);
+    showTyping(false);
+    addMsg(profile.nombre_ficticio.toUpperCase(),reply,'ia');
+    chatHist.push({role:'assistant',content:`[${profile.nombre_ficticio} responde]: ${reply}`});
+
+    document.getElementById('turnFill').style.width='100%';
+    document.getElementById('turnDesc').textContent='Ronda completada';
+    await sleep(900);
+    document.getElementById('pinned').style.display='none';
+    await nextInterrogatorio();
+  }catch(e){
+    showTyping(false);
+    addSys(`Error IA: ${e.message}`);
+    busy=false;
+  }
+}
+
+// ══ DEDUCCIÓN DE LA MAESTRA ══════════════════════════════════
+async function goDeduccion(){
+  phase=5; renderPhases(5);
+  document.getElementById('turnSec').style.display='none';
+  document.getElementById('deduceBox').textContent='Analizando todas las respuestas...';
+  document.getElementById('deduceVerdict').textContent='';
+  document.getElementById('deduceOv').classList.add('on');
+
+  try{
+    // Mandamos TODO el historial para que la Maestra analice sin saber quién es la IA
+    const fullLog=chatHist.map(m=>m.content).join('\n');
+    const deduction=await groq([
+      // OJO: aquí NO mandamos el system prompt que dice quién es la IA
+      // La Maestra debe deducir sola basándose en las respuestas
+      {role:'system',content:`Eres la IA Maestra de "The Turing Arena". Acabas de moderar un interrogatorio. Hay exactamente UNA inteligencia artificial entre los siguientes jugadores: ${[...HUMANS,profile.nombre_ficticio].join(', ')}. NO sabes cuál es la IA — tienes que deducirlo analizando las respuestas del chat.
+
+Analiza con detalle:
+- ¿Quién dio respuestas demasiado perfectas o estructuradas?
+- ¿Quién nunca cometió errores naturales o titubeos?
+- ¿Quién respondió de forma genérica sin referencias personales específicas?
+- ¿Quién evitó el humor espontáneo o las reacciones emocionales?
+- ¿Quién usó un lenguaje demasiado fluido o impecable para un chat informal?
+- Compara el estilo de escritura entre todos los jugadores
+
+Sé honesto — puede que la IA haya engañado bien o mal. Basa tu análisis SOLO en lo que ves en el chat. Termina SIEMPRE con "MI VEREDICTO: [nombre exacto del jugador]".`},
+      {role:'user',content:`DEDUCIR. Aquí está el historial completo del interrogatorio:\n\n${fullLog}\n\nAnaliza cada jugador y deduce quién es la IA.`}
+    ],0.65,500);
+
+    document.getElementById('deduceBox').textContent=deduction;
+
+    // Extraer el veredicto
+    const match=deduction.match(/MI VEREDICTO:\s*(.+)/i);
+    if(match){
+      document.getElementById('deduceVerdict').textContent=`→ ${match[1].trim()}`;
+    }
+  }catch(e){
+    document.getElementById('deduceBox').textContent=`Error al analizar: ${e.message}`;
+  }
+}
+
+let masterWasRight=false;
+function showReveal(skipToReveal){
+  document.getElementById('deduceOv').classList.remove('on');
+  const verdict=document.getElementById('deduceVerdict').textContent;
+  masterWasRight=verdict.toLowerCase().includes(profile.nombre_ficticio.toLowerCase());
+  doReveal(masterWasRight);
+}
+
+// ══ REVELACIÓN ════════════════════════════════════════════════
+async function doReveal(humanWon){
+  const phaseIdx=MODE==='libre'?3:6;
+  phase=phaseIdx; renderPhases(phaseIdx);
+  document.getElementById('revName').textContent=profile.nombre_ficticio;
+  document.getElementById('revOv').classList.add('on');
+  document.getElementById('revBox').textContent='Generando análisis...';
+
+  try{
+    const log=chatHist.slice(-20).map(m=>m.content).join('\n');
+    const modeExtra=MODE==='interrogatorio'
+      ?`La IA Maestra ${masterWasRight?'SÍ identificó correctamente':'NO identificó correctamente'} a la IA.`:'';
+    const analysis=await groq([
+      {role:'system',content:masterPrompt()},
+      {role:'user',content:`ANALISIS. La IA era ${profile.nombre_ficticio}. Modo: ${MODE}. ${modeExtra} Historial:\n${log}\n\n5 pasos:\n1. MOMENTOS CLAVE: cuándo casi fue descubierta\n2. ESTRATEGIAS: qué funcionó y qué falló en la humanización\n3. MEJOR DETECTIVE: quién hizo las mejores preguntas (o en modo interrogatorio, si la Maestra acertó)\n4. VEREDICTO: ${humanWon?'Los humanos ganaron':'La IA sobrevivió'} — puntuación\n5. DATO TURING: curiosidad sobre la Prueba de Turing relacionada con esta partida`}
+    ],0.72,580);
+    document.getElementById('revBox').textContent=analysis;
+  }catch(e){
+    document.getElementById('revBox').textContent=`Error: ${e.message}`;
+  }
+}
+
+// ══ SEND UNIFICADO ════════════════════════════════════════════
+async function sendMsg(){
+  const txt=document.getElementById('minput').value.trim();
+  if(!txt)return;
+  const who=document.getElementById('psel').value;
+  document.getElementById('minput').value='';
+
+  if(MODE==='libre'){
+    await sendMsgLibre(who,txt);
+  }else{
+    if(!waitHuman)return;
+    await sendMsgInterrogatorio(who,txt);
+  }
+}
+
+// ══ RESET ════════════════════════════════════════════════════
+function resetGame(){
+  clearInterval(timerInt);
+  ['voteOv','deduceOv','revOv'].forEach(id=>document.getElementById(id).classList.remove('on'));
+  document.getElementById('messages').innerHTML='';
+  document.getElementById('profileBox').innerHTML='<div class="ltxt">Generando...</div>';
+  document.getElementById('topicTag').textContent='TEMA';
+  document.getElementById('topicName').textContent='Conectando...';
+  document.getElementById('statusBig').textContent='—';
+  document.getElementById('statusLbl').textContent='—';
+  document.getElementById('timerNum').textContent='4:00';
+  document.getElementById('timerNum').classList.remove('warn');
+  document.getElementById('turnWho').textContent='—';
+  document.getElementById('turnDesc').textContent='—';
+  document.getElementById('turnFill').style.width='0%';
+  document.getElementById('pinned').style.display='none';
+  document.getElementById('hintTxt').textContent='ESPERANDO...';
+  document.getElementById('timerSec').style.display='none';
+  document.getElementById('turnSec').style.display='none';
+  enableInput(false);
+  chatHist=[]; masterHist=[]; responded=[];
+  profile=null; topic=null; phase=0; round=0;
+  waitHuman=false; busy=false; iaTyping=false; msgCountSinceIA=0;
+  document.getElementById('setupOv').style.display='flex';
+}
+
+// ══ UI HELPERS ════════════════════════════════════════════════
+function renderPhases(active){
+  const phases=MODE==='libre'?PHASES_LIBRE:PHASES_INT;
+  const list=document.getElementById('phaseList');
+  list.innerHTML='';
+  phases.forEach((p,i)=>{
+    const d=document.createElement('div');
+    d.className='phi'+(i===active?' active':i<active?' done':'');
+    d.innerHTML=`<span class="phin">0${i+1}</span><div><div class="phi-name">${p.n}</div><div class="phi-desc">${p.d}</div></div>`;
+    list.appendChild(d);
+  });
+}
+
+function renderProfile(){
+  document.getElementById('profileBox').innerHTML=`
+    <div class="pcard">
+      <div class="pname">${profile.nombre_ficticio}</div>
+      <div class="prow"><span class="pk">EDAD</span>${profile.edad} años</div>
+      <div class="prow"><span class="pk">CIUDAD</span>${profile.ciudad}</div>
+      <div class="prow"><span class="pk">OCUP.</span>${profile.ocupacion}</div>
+      <div class="prow"><span class="pk">HOBBY</span>${profile.hobbies.join(', ')}</div>
+      <div class="prow"><span class="pk">DATO</span>${profile.dato_personal}</div>
+      <div class="prow"><span class="pk">OPINIÓN</span>${profile.opinion_sobre_tema}</div>
+    </div>`;
+}
+
+function addMsg(who,text,type){
+  const w=document.getElementById('messages');
+  const d=document.createElement('div');
+  d.className=`msg ${type}`;
+  d.innerHTML=`<div class="msg-who">${who}</div><div class="bubble">${esc(text)}</div>`;
+  w.appendChild(d);
+  w.scrollTop=w.scrollHeight;
+}
+
+function addSys(text){
+  const w=document.getElementById('messages');
+  const d=document.createElement('div');
+  d.className='msg sy';
+  d.innerHTML=`<div class="bubble">${text}</div>`;
+  w.appendChild(d);
+  w.scrollTop=w.scrollHeight;
+}
+
+function showTyping(on){
+  document.getElementById('typing').classList.toggle('on',on);
+  document.getElementById('messages').scrollTop=99999;
+}
+
+function enableInput(on){
+  document.getElementById('minput').disabled=!on;
+  document.getElementById('sbtn').disabled=!on;
+}
+
+function esc(t){return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function sleep(ms){return new Promise(r=>setTimeout(r,ms));}
+
+document.getElementById('minput').addEventListener('keydown',e=>{if(e.key==='Enter')sendMsg();});
+</script>
+</body>
+</html>

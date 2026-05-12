@@ -1,0 +1,11 @@
+/* src/styles.css — reset global */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { background: #08080e; color: #e2e8f0; -webkit-font-smoothing: antialiased; }
+a { color: inherit; text-decoration: none; }
+button { cursor: pointer; }
+input, textarea, select { font-family: inherit; }
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: #0f0f18; }
+::-webkit-scrollbar-thumb { background: #252535; border-radius: 2px; }
+::-webkit-scrollbar-thumb:hover { background: #00f5c4; }

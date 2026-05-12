@@ -1,0 +1,610 @@
+CONTEXTO ACTUAL DEL PROYECTO
+Proyecto: The Turing Arena
+Fecha de revision: 2026-05-08
+Ubicacion revisada: C:\Users\ACER NITRO\Desktop\PROYECTO DE IA - CODEX
+Nota de organizacion: el contenido que estaba dentro de turing-arena-app y dentro de las carpetas de entregables fue movido directamente a esta carpeta principal.
+
+1. RESUMEN GENERAL
+
+The Turing Arena es una aplicacion web inspirada en la Prueba de Turing.
+La idea principal es crear partidas donde jugadores humanos interactuan en una sala y deben detectar quien podria ser una IA.
+
+El proyecto actual queda organizado directamente en la carpeta principal PROYECTO DE IA - CODEX.
+
+Los archivos de entregables anteriores tambien quedaron en la carpeta principal:
+
+- The Turing Arena - Primer Avance - IA.pdf
+- turing-arena-prototypes.html
+- PROMPT_IA_Jugadora.txt
+- PROMPT_IA_Maestra.txt
+- The_Turing_Arena_-_Segundo_Avance_-_IA.docx
+- Turing_Arena_Demo_Clase.pptx
+- turing_arena_segundo_entregable.html
+
+La aplicacion principal ya no es solamente una demo frontend. Actualmente incluye:
+
+- Frontend en React + TypeScript + Vite.
+- Backend Node.js con Express.
+- Base de datos SQLite local usando better-sqlite3.
+- Autenticacion con JWT.
+- Password hashing con bcryptjs.
+- Salas de juego con codigos de 6 caracteres.
+- Eventos en tiempo real con Socket.IO.
+- Panel de administrador para usuarios, prompts, API keys y estadisticas.
+- Un backend Python/FastAPI adicional preparado para llamadas a Groq.
+- Integracion conceptual con Groq para IA Maestra e IA Jugadora.
+
+2. ESTRUCTURA PRINCIPAL DEL PROYECTO
+
+PROYECTO DE IA - CODEX/
+
+- index.html
+- package.json
+- package-lock.json
+- tsconfig.json
+- vite.config.ts
+- README.md
+- update-prompts.js
+- src/
+- server/
+- backend/
+- data/
+- dist/
+- node_modules/
+
+Carpetas importantes:
+
+src/
+Contiene el frontend React.
+
+server/
+Contiene el backend principal actual en Node.js/Express.
+
+backend/
+Contiene un backend alternativo o complementario en Python/FastAPI para llamadas a Groq.
+
+data/
+Contiene la base de datos SQLite:
+
+- turing_arena.db
+- turing_arena.db-shm
+- turing_arena.db-wal
+
+dist/
+Contiene el build de produccion generado por Vite.
+
+3. TECNOLOGIAS UTILIZADAS
+
+Frontend:
+
+- React 19.1.0
+- React DOM 19.1.0
+- TypeScript 5.8.3
+- Vite 7.0.0
+- React Router DOM 7.14.2
+- Socket.IO Client 4.8.3
+- CSS modular por paginas, sin Tailwind configurado actualmente
+
+Backend principal:
+
+- Node.js
+- Express 5.2.1
+- Socket.IO 4.8.3
+- CORS 2.8.6
+- dotenv 17.4.2
+- better-sqlite3 12.9.0
+- bcryptjs 3.0.3
+- jsonwebtoken 9.0.3
+
+Backend Python adicional:
+
+- Python
+- FastAPI 0.115.6
+- Uvicorn 0.34.0
+- HTTPX 0.28.1
+- python-dotenv 1.0.1
+
+IA / LLM:
+
+- Groq API compatible con OpenAI chat completions.
+- Modelo configurado en backend Python: llama-3.3-70b-versatile.
+- Prompts base para IA Maestra e IA Jugadora.
+
+Herramientas de desarrollo:
+
+- concurrently 9.2.1
+- npm scripts
+- Vite dev server
+- TypeScript compiler
+
+4. SCRIPTS DISPONIBLES
+
+En package.json:
+
+npm run dev:client
+Ejecuta Vite en host 0.0.0.0 y puerto 5173.
+
+npm run dev:server
+Ejecuta el backend Node con server/index.js.
+
+npm run dev
+Ejecuta servidor Node y cliente Vite al mismo tiempo usando concurrently.
+
+npm run build
+Compila TypeScript y genera build de frontend con Vite.
+
+npm run start
+Ejecuta server/index.js.
+
+5. FRONTEND ACTUAL
+
+Entrada principal:
+
+- src/main.tsx
+- src/App.tsx
+
+Rutas configuradas:
+
+- /              Landing page
+- /login         Login y registro
+- /admin         Panel de administrador protegido por rol admin
+- /lobby         Lobby protegido para usuarios autenticados
+- /game/:code    Pantalla de juego protegida
+- *              Redireccion a /
+
+Paginas principales:
+
+- src/pages/Landing.tsx
+- src/pages/Login.tsx
+- src/pages/Admin.tsx
+- src/pages/Lobby.tsx
+- src/pages/Game.tsx
+
+Estilos principales:
+
+- src/styles.css
+- src/pages/Landing.css
+- src/pages/Login.css
+- src/pages/Lobby.css
+- src/pages/Admin.css
+
+Autenticacion frontend:
+
+- src/context/AuthContext.tsx
+
+El frontend guarda el token JWT en localStorage con la clave:
+
+ta_token
+
+Al iniciar, intenta validar sesion llamando a:
+
+GET /api/auth/me
+
+6. BACKEND NODE/EXPRESS ACTUAL
+
+Entrada principal:
+
+- server/index.js
+
+Puerto por defecto:
+
+3000
+
+Origen de cliente por defecto:
+
+http://localhost:5173
+
+Aunque existe CLIENT_ORIGIN, actualmente CORS esta configurado con origin '*'.
+
+El backend:
+
+- Inicializa SQLite al arrancar importando server/db.js.
+- Expone rutas API bajo /api.
+- Sirve el frontend compilado desde dist/ en produccion.
+- Maneja Socket.IO para eventos de salas.
+
+Rutas montadas:
+
+- /api/auth
+- /api/admin
+- /api/game
+- /api/health
+
+Health check:
+
+GET /api/health
+
+Devuelve ok y timestamp.
+
+7. SOCKET.IO
+
+Socket.IO esta configurado en server/index.js.
+
+Eventos actuales:
+
+join_room
+Un usuario entra a una sala. El servidor lo agrega al room de Socket.IO y emite player_joined.
+
+leave_room
+Un usuario sale de una sala. El servidor emite player_left.
+
+chat_message
+El servidor reenvia el mensaje a todos en la sala con sender, content y fecha.
+
+game_started
+Se emite desde el backend cuando el anfitrion inicia la partida.
+
+disconnect
+Registra desconexion en consola.
+
+8. BASE DE DATOS
+
+Motor:
+
+SQLite con better-sqlite3.
+
+Archivo:
+
+data/turing_arena.db
+
+Configuraciones aplicadas:
+
+- journal_mode = WAL
+- foreign_keys = ON
+
+Tablas creadas actualmente:
+
+users
+
+Campos:
+
+- id
+- username
+- email
+- password_hash
+- role
+- created_at
+- last_login
+
+config
+
+Campos:
+
+- key
+- value
+- updated_at
+
+rooms
+
+Campos:
+
+- id
+- host_id
+- mode
+- status
+- created_at
+
+room_players
+
+Campos:
+
+- room_id
+- user_id
+- alias
+- is_ai
+- joined_at
+
+Seed automatico:
+
+Se crea un usuario administrador por defecto si no existe:
+
+Usuario: admin
+Email: admin@turingarena.local
+Password: turingarena2024
+Rol: admin
+
+Tambien se crean configuraciones por defecto:
+
+- groq_api_key_1
+- groq_api_key_2
+- groq_api_key_3
+- active_key_index
+- prompt_master
+- prompt_player
+
+9. AUTENTICACION
+
+Archivos:
+
+- server/routes/auth.js
+- server/middleware/auth.js
+
+Tecnologias:
+
+- JWT
+- bcryptjs
+
+JWT secret por defecto:
+
+turing_arena_secret_key_2024
+
+Endpoints:
+
+POST /api/auth/register
+Registra usuario con username, email y password.
+Valida campos requeridos, username minimo de 3 caracteres y password minimo de 6 caracteres.
+Devuelve token y usuario.
+
+POST /api/auth/login
+Permite login con username o email y password.
+Actualiza last_login.
+Devuelve token y usuario.
+
+GET /api/auth/me
+Valida token Bearer y devuelve usuario actual.
+
+Roles actuales:
+
+- player
+- admin
+
+10. PANEL ADMIN
+
+Archivos:
+
+- src/pages/Admin.tsx
+- src/pages/Admin.css
+- server/routes/admin.js
+
+Proteccion:
+
+Requiere usuario autenticado con rol admin.
+
+Endpoints de usuarios:
+
+GET /api/admin/users
+Lista usuarios.
+
+DELETE /api/admin/users/:id
+Elimina usuarios, excepto la propia cuenta y otros admins.
+
+PUT /api/admin/users/:id/role
+Cambia rol entre player y admin.
+
+PUT /api/admin/users/:id/password
+Cambia password de un usuario.
+
+Endpoints de API keys:
+
+GET /api/admin/keys
+Obtiene tres posibles API keys de Groq y el indice activo.
+
+PUT /api/admin/keys
+Actualiza API keys y activeIndex.
+
+Endpoints de prompts:
+
+GET /api/admin/prompts
+Obtiene prompt_master y prompt_player.
+
+PUT /api/admin/prompts
+Actualiza prompts.
+
+Endpoint de estadisticas:
+
+GET /api/admin/stats
+Devuelve totalUsers, totalRooms, activeRooms y recentUsers.
+
+11. LOBBY Y SALAS
+
+Archivos:
+
+- src/pages/Lobby.tsx
+- src/pages/Lobby.css
+- server/routes/game.js
+
+Funcionamiento actual:
+
+- Usuario autenticado entra al lobby.
+- Puede crear sala.
+- Puede unirse con codigo de 6 caracteres.
+- El sistema genera alias aleatorios para ocultar la identidad real.
+- Maximo de jugadores por sala: 8.
+- El anfitrion puede iniciar la partida si hay al menos 2 jugadores.
+- Al iniciar, se cambia status a playing y se emite game_started por Socket.IO.
+
+Modos actuales:
+
+- libre
+- interrogatorio
+
+Endpoints:
+
+POST /api/game/rooms
+Crea una sala.
+
+POST /api/game/rooms/:code/join
+Une al usuario a una sala existente.
+
+GET /api/game/rooms/:code
+Obtiene datos de sala y jugadores.
+
+PUT /api/game/rooms/:code/start
+Inicia partida. Solo anfitrion.
+
+DELETE /api/game/rooms/:code/leave
+Sale de la sala y reasigna host si aplica.
+
+GET /api/game/my-rooms
+Lista ultimas salas activas del usuario.
+
+12. BACKEND PYTHON / FASTAPI
+
+Archivos:
+
+- backend/main.py
+- backend/prompts.py
+- backend/requirements.txt
+
+Estado:
+
+Es un backend preparado para encapsular llamadas a Groq fuera del navegador.
+No parece estar integrado directamente con el backend Node actual.
+
+Endpoints:
+
+GET /health
+Devuelve status ok.
+
+POST /master
+Recibe mensajes y usa MASTER_SYSTEM_PROMPT para responder como IA Maestra.
+
+POST /player
+Construye prompt de jugador IA y responde usando transcript.
+
+Modelo:
+
+llama-3.3-70b-versatile
+
+Variable de entorno:
+
+GROQ_API_KEY
+
+Tambien acepta api_key enviada en la solicitud.
+
+13. PROMPTS E IA
+
+Archivos relacionados:
+
+- src/prompts.ts
+- src/groq.ts
+- backend/prompts.py
+- backend/main.py
+- server/db.js
+
+El proyecto tiene prompts para:
+
+- IA Maestra
+- IA Jugadora
+
+Hay configuracion de prompts en la base de datos para que el admin pueda modificarlos.
+
+El README original menciona integracion directa con Groq desde el frontend, y existe src/groq.ts.
+Sin embargo, el backend Node actual tambien guarda API keys y prompts en SQLite, lo cual indica una evolucion hacia gestion centralizada desde admin.
+
+14. ESTADO DE DOCUMENTACION
+
+El README.md existe, pero esta parcialmente desactualizado respecto al estado actual.
+
+README menciona:
+
+- Frontend React/Vite funcional.
+- Demo local sin API key.
+- Integracion directa con Groq desde frontend.
+- Backend FastAPI preparado.
+
+Pero el codigo actual tambien incluye:
+
+- Backend Node/Express.
+- SQLite.
+- JWT.
+- Socket.IO.
+- Panel admin.
+- Gestion de usuarios, salas, prompts y API keys.
+
+15. ESTADO DE VERSIONAMIENTO
+
+No se detecto repositorio Git activo en:
+
+- C:\Users\ACER NITRO\Desktop\PROYECTO DE IA - CODEX
+- C:\Users\ACER NITRO\Desktop\PROYECTO DE IA - CODEX
+
+El comando git status devolvio:
+
+fatal: not a git repository
+
+16. OBSERVACIONES TECNICAS IMPORTANTES
+
+- Hay caracteres corruptos en algunos archivos por problemas de codificacion, especialmente comentarios y textos con tildes o emojis.
+- El backend Node usa claves por defecto para JWT y admin; deberian cambiarse antes de produccion.
+- CORS esta abierto con origin '*'.
+- La base de datos SQLite esta local en data/.
+- No hay pruebas automatizadas detectadas en la estructura revisada.
+- No hay Tailwind configurado actualmente aunque el frontend usa CSS propio.
+- El proyecto tiene dos backends posibles: Node/Express como backend activo de la app, y Python/FastAPI como backend de IA.
+- El README deberia actualizarse para reflejar la arquitectura real actual.
+
+17. COMANDOS DE USO
+
+Instalar dependencias:
+
+cd "C:\Users\ACER NITRO\Desktop\PROYECTO DE IA - CODEX"
+npm install
+
+Ejecutar cliente y servidor Node:
+
+npm run dev
+
+Ejecutar solo frontend:
+
+npm run dev:client
+
+Ejecutar solo backend Node:
+
+npm run dev:server
+
+Compilar frontend:
+
+npm run build
+
+Ejecutar backend Node en modo start:
+
+npm run start
+
+Ejecutar backend Python/FastAPI:
+
+cd "C:\Users\ACER NITRO\Desktop\PROYECTO DE IA - CODEX\backend"
+pip install -r requirements.txt
+set GROQ_API_KEY=tu_api_key
+uvicorn main:app --reload --host 127.0.0.1 --port 8000
+
+18. PENDIENTES RECOMENDADOS
+
+- Actualizar README.md con la arquitectura actual.
+- Corregir problemas de codificacion de caracteres.
+- Unificar estrategia de backend IA: decidir si Groq se consume desde Node, desde FastAPI o desde ambos.
+- Integrar la IA real al flujo de partida.
+- Persistir mensajes, votos y resultados de partidas.
+- Completar pantalla de juego real en /game/:code.
+- Agregar pruebas automatizadas para auth, admin, game routes y flujo de lobby.
+- Mover secretos a variables de entorno.
+- Restringir CORS para produccion.
+- Documentar variables de entorno requeridas.
+- Crear .env.example.
+- Confirmar si dist/ y data/*.db deben versionarse o ignorarse.
+
+19. RESUMEN DE ARQUITECTURA ACTUAL
+
+Cliente:
+
+React + TypeScript + Vite
+
+Servidor principal:
+
+Node.js + Express + Socket.IO
+
+Base de datos:
+
+SQLite local con better-sqlite3
+
+Autenticacion:
+
+JWT + bcryptjs
+
+IA:
+
+Groq API, prompts de IA Maestra e IA Jugadora, backend FastAPI preparado y configuracion admin en SQLite
+
+Estado funcional:
+
+La app ya tiene landing, login/registro, admin, lobby, salas con jugadores y eventos en tiempo real. La parte de juego completo y la integracion final de IA todavia parecen estar en desarrollo.

@@ -1,0 +1,246 @@
+/* src/pages/Game.css */
+
+/* SHELL */
+.game-shell { min-height: 100vh; display: flex; flex-direction: column; background: #08080e; color: #e2e8f0; font-family: 'Rajdhani', sans-serif; position: relative; overflow-x: hidden; }
+.game-bg { position: fixed; inset: 0; background: radial-gradient(circle at 50% -10%, rgba(0,245,196,.06) 0%, transparent 55%), radial-gradient(circle at 90% 80%, rgba(139,92,246,.04) 0%, transparent 50%); pointer-events: none; z-index: 0; }
+
+/* LOADING */
+.game-loading { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; font-family: 'Share Tech Mono', monospace; font-size: 13px; color: #64748b; }
+.game-spinner { width: 32px; height: 32px; border: 2px solid rgba(0,245,196,.2); border-top-color: #00f5c4; border-radius: 50%; animation: spin 0.8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* NAV */
+.game-nav { position: relative; z-index: 10; display: flex; align-items: center; justify-content: space-between; padding: 16px 24px; border-bottom: 1px solid rgba(255,255,255,.05); background: rgba(8,8,14,.85); backdrop-filter: blur(10px); flex-wrap: wrap; gap: 8px; }
+.game-nav-left { display: flex; align-items: center; gap: 12px; }
+.game-nav-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.game-logo { font-family: 'Share Tech Mono', monospace; font-size: 13px; color: #00f5c4; letter-spacing: 3px; }
+.game-mode-pill { font-family: 'Share Tech Mono', monospace; font-size: 10px; padding: 3px 10px; border-radius: 20px; letter-spacing: 1px; }
+.game-mode-pill.mode-libre { background: rgba(0,245,196,.1); border: 1px solid rgba(0,245,196,.3); color: #00f5c4; }
+.game-mode-pill.mode-interrogatorio { background: rgba(139,92,246,.1); border: 1px solid rgba(139,92,246,.3); color: #8b5cf6; }
+.game-round-pill { font-family: 'Orbitron', monospace; font-size: 11px; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.1); padding: 4px 12px; border-radius: 20px; color: #94a3b8; }
+.game-user-pill { font-family: 'Share Tech Mono', monospace; font-size: 11px; color: #64748b; }
+
+/* MAIN */
+.game-main { position: relative; z-index: 1; flex: 1; max-width: 720px; margin: 0 auto; padding: 28px 20px 48px; width: 100%; display: flex; flex-direction: column; gap: 20px; }
+
+/* PHASE ROW */
+.game-phase-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+.game-phase-badge { font-family: 'Orbitron', monospace; font-size: 14px; color: #00f5c4; letter-spacing: 1px; }
+.game-room-pill { font-family: 'Share Tech Mono', monospace; font-size: 10px; color: #475569; background: rgba(255,255,255,.03); border: 1px solid rgba(255,255,255,.07); padding: 4px 10px; border-radius: 6px; letter-spacing: 2px; }
+
+/* TIMER */
+.game-timer { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.game-timer-number { font-family: 'Orbitron', monospace; font-size: 42px; font-weight: 700; color: #00f5c4; transition: color .3s; min-width: 100px; text-align: center; }
+.game-timer.danger .game-timer-number { color: #f43f5e; animation: timerPulse .5s ease-in-out infinite; }
+.game-timer.out .game-timer-number { color: #475569; font-size: 18px; letter-spacing: 4px; animation: none; }
+@keyframes timerPulse { 0%,100%{opacity:1} 50%{opacity:.6} }
+.game-timer-track { width: 100%; max-width: 500px; height: 6px; background: rgba(255,255,255,.06); border-radius: 3px; overflow: hidden; }
+.game-timer-fill { height: 100%; background: linear-gradient(90deg, #00f5c4, #38bdf8); border-radius: 3px; transition: width .9s linear, background .3s; }
+.game-timer.danger .game-timer-fill { background: linear-gradient(90deg, #f43f5e, #fb923c); }
+
+/* PROMPT CARD */
+.game-prompt-card { background: rgba(15,15,24,.9); border: 1px solid rgba(0,245,196,.2); border-radius: 16px; padding: 28px 32px; }
+.game-prompt-card.game-prompt-empty { opacity: .5; text-align: center; font-family: 'Share Tech Mono', monospace; font-size: 13px; color: #64748b; }
+.game-prompt-type { font-family: 'Share Tech Mono', monospace; font-size: 9px; color: #64748b; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 10px; display: block; }
+.game-prompt-content { font-size: 22px; color: #e2e8f0; line-height: 1.55; font-weight: 700; margin: 0; }
+@media (max-width: 480px) { .game-prompt-card { padding: 20px; } .game-prompt-content { font-size: 17px; } }
+
+/* ANSWER AREA */
+.game-answer-area { background: rgba(15,15,24,.7); border: 1px solid rgba(0,245,196,.15); border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 14px; }
+.game-answer-label { font-family: 'Share Tech Mono', monospace; font-size: 10px; color: #64748b; letter-spacing: 2px; text-transform: uppercase; }
+.game-answer-input { background: #08080e; border: 1px solid rgba(255,255,255,.1); color: #e2e8f0; font-family: 'Rajdhani', sans-serif; font-size: 16px; font-weight: 500; padding: 14px 16px; border-radius: 10px; outline: none; resize: vertical; line-height: 1.6; transition: border-color .2s; min-height: 100px; }
+.game-answer-input:focus { border-color: rgba(0,245,196,.4); background: rgba(0,245,196,.02); }
+.game-answer-input:disabled { opacity: .5; cursor: not-allowed; }
+.game-answer-footer { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+.game-char-count { font-family: 'Share Tech Mono', monospace; font-size: 10px; color: #475569; }
+.game-char-count.warn { color: #f59e0b; }
+.game-answer-error { font-family: 'Share Tech Mono', monospace; font-size: 11px; color: #f43f5e; }
+.game-submit-btn { font-family: 'Orbitron', monospace; font-size: 12px; font-weight: 700; background: linear-gradient(135deg, #00f5c4, #38bdf8); color: #08080e; border: none; padding: 12px 24px; border-radius: 8px; cursor: pointer; letter-spacing: 1px; transition: all .2s; }
+.game-submit-btn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 0 16px rgba(0,245,196,.3); }
+.game-submit-btn:disabled { opacity: .4; cursor: not-allowed; transform: none; }
+
+/* ANSWER SENT */
+.game-answer-sent { display: flex; align-items: center; gap: 16px; background: rgba(16,185,129,.08); border: 1px solid rgba(16,185,129,.25); border-radius: 10px; padding: 16px 20px; }
+.game-answer-sent-icon { font-family: 'Orbitron', monospace; font-size: 24px; color: #10b981; }
+.game-answer-sent-title { font-family: 'Orbitron', monospace; font-size: 14px; color: #10b981; margin-bottom: 4px; }
+.game-answer-sent-sub { font-family: 'Share Tech Mono', monospace; font-size: 11px; color: #475569; }
+
+/* ANSWER PROGRESS */
+.game-answer-progress { display: flex; flex-direction: column; gap: 8px; }
+.game-progress-bar { height: 4px; background: rgba(255,255,255,.05); border-radius: 2px; overflow: hidden; }
+.game-progress-fill { height: 100%; background: linear-gradient(90deg, #00f5c4, #38bdf8); border-radius: 2px; transition: width .5s ease; }
+.game-progress-label { font-family: 'Share Tech Mono', monospace; font-size: 10px; color: #475569; text-align: center; }
+
+/* VOTING PLACEHOLDER */
+.game-voting-placeholder { background: rgba(139,92,246,.06); border: 1px solid rgba(139,92,246,.2); border-radius: 16px; padding: 40px 24px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.game-voting-icon { font-size: 40px; }
+.game-voting-title { font-family: 'Orbitron', monospace; font-size: 18px; color: #8b5cf6; }
+.game-voting-sub { font-size: 14px; color: #64748b; max-width: 320px; line-height: 1.6; }
+
+/* PLAYERS PANEL */
+.game-players-panel { background: rgba(15,15,24,.5); border: 1px solid rgba(255,255,255,.05); border-radius: 12px; padding: 16px 20px; }
+.game-players-header { font-family: 'Share Tech Mono', monospace; font-size: 10px; color: #475569; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 14px; }
+.game-players-sub { color: #334155; }
+.game-players-list { display: flex; flex-wrap: wrap; gap: 10px; }
+.game-player-chip { display: flex; align-items: center; gap: 8px; background: rgba(255,255,255,.03); border: 1px solid rgba(255,255,255,.07); border-radius: 8px; padding: 8px 14px; font-size: 14px; font-weight: 600; transition: border-color .2s; }
+.game-player-chip.is-me { background: rgba(139,92,246,.08); border-color: rgba(139,92,246,.25); }
+.game-player-chip.answered { border-color: rgba(16,185,129,.25); }
+.game-player-dot { width: 6px; height: 6px; border-radius: 50%; background: #10b981; flex-shrink: 0; }
+.game-player-dot.answered { background: #00f5c4; box-shadow: 0 0 6px rgba(0,245,196,.5); }
+.game-player-chip.is-me .game-player-dot { background: #8b5cf6; }
+.game-player-alias { color: #e2e8f0; }
+.game-player-badge { font-family: 'Share Tech Mono', monospace; font-size: 8px; padding: 2px 6px; border-radius: 4px; letter-spacing: 1px; }
+.game-player-badge.host { background: rgba(0,245,196,.1); border: 1px solid rgba(0,245,196,.25); color: #00f5c4; }
+.game-player-badge.me { background: rgba(139,92,246,.15); border: 1px solid rgba(139,92,246,.3); color: #a78bfa; }
+.game-player-badge.done { background: rgba(16,185,129,.15); border: 1px solid rgba(16,185,129,.3); color: #10b981; }
+
+/* EXIT */
+.game-exit-btn { align-self: center; background: transparent; border: 1px solid rgba(244,63,94,.25); color: #f43f5e; font-family: 'Share Tech Mono', monospace; font-size: 11px; padding: 10px 24px; border-radius: 8px; cursor: pointer; letter-spacing: 1px; transition: all .2s; margin-top: 8px; }
+.game-exit-btn:hover { background: rgba(244,63,94,.08); border-color: #f43f5e; }
+
+/* VOTING */
+.game-vote-area { display: flex; flex-direction: column; gap: 14px; }
+.game-vote-error { font-family: 'Share Tech Mono', monospace; font-size: 11px; color: #f43f5e; }
+.game-vote-empty { font-family: 'Share Tech Mono', monospace; font-size: 12px; color: #475569; text-align: center; padding: 20px; }
+.game-vote-list { display: flex; flex-direction: column; gap: 12px; }
+.game-vote-card { background: rgba(15,15,24,.8); border: 1px solid rgba(255,255,255,.08); border-radius: 14px; padding: 18px 20px; display: flex; flex-direction: column; gap: 10px; transition: border-color .2s; }
+.game-vote-card.selected { border-color: rgba(0,245,196,.4); background: rgba(0,245,196,.04); }
+.game-vote-card.mine { border-color: rgba(139,92,246,.2); background: rgba(139,92,246,.04); opacity: .85; }
+.game-vote-card-header { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.game-vote-alias { font-family: 'Orbitron', monospace; font-size: 11px; color: #64748b; letter-spacing: 1px; }
+.game-vote-mine-badge { font-family: 'Share Tech Mono', monospace; font-size: 9px; background: rgba(139,92,246,.15); border: 1px solid rgba(139,92,246,.3); color: #a78bfa; padding: 2px 8px; border-radius: 4px; letter-spacing: 1px; }
+.game-vote-check { font-family: 'Share Tech Mono', monospace; font-size: 10px; color: #00f5c4; letter-spacing: 1px; margin-left: auto; }
+.game-vote-text { font-size: 15px; color: #cbd5e1; line-height: 1.6; font-weight: 500; margin: 0; }
+.game-vote-btn { align-self: flex-end; font-family: 'Orbitron', monospace; font-size: 11px; font-weight: 700; background: transparent; border: 1px solid rgba(0,245,196,.4); color: #00f5c4; padding: 8px 20px; border-radius: 8px; cursor: pointer; letter-spacing: 1px; transition: all .2s; }
+.game-vote-btn:hover:not(:disabled) { background: rgba(0,245,196,.1); box-shadow: 0 0 12px rgba(0,245,196,.2); }
+.game-vote-btn:disabled { opacity: .4; cursor: not-allowed; }
+@media (max-width: 480px) { .game-vote-card { padding: 14px 16px; } .game-vote-text { font-size: 14px; } }
+
+/* RESULTS */
+.game-results-area { display: flex; flex-direction: column; gap: 16px; }
+.game-results-title { font-family: 'Orbitron', monospace; font-size: 16px; color: #8b5cf6; letter-spacing: 1px; text-align: center; }
+.game-results-list { display: flex; flex-direction: column; gap: 10px; }
+.game-result-item { background: rgba(15,15,24,.8); border: 1px solid rgba(255,255,255,.07); border-radius: 12px; padding: 16px 18px; display: flex; flex-direction: column; gap: 8px; }
+.game-result-item.is-me { border-color: rgba(139,92,246,.3); background: rgba(139,92,246,.05); }
+.game-result-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.game-result-alias { font-family: 'Orbitron', monospace; font-size: 11px; color: #64748b; letter-spacing: 1px; }
+.game-result-votes { font-family: 'Share Tech Mono', monospace; font-size: 11px; color: #475569; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08); padding: 3px 10px; border-radius: 20px; }
+.game-result-votes.has-votes { color: #00f5c4; border-color: rgba(0,245,196,.3); background: rgba(0,245,196,.06); }
+.game-result-text { font-size: 15px; color: #94a3b8; line-height: 1.6; margin: 0; }
+.game-scores-panel { background: rgba(15,15,24,.6); border: 1px solid rgba(255,255,255,.05); border-radius: 12px; padding: 16px 18px; display: flex; flex-direction: column; gap: 8px; }
+.game-scores-title { font-family: 'Share Tech Mono', monospace; font-size: 10px; color: #475569; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 4px; }
+.game-score-row { display: flex; align-items: center; gap: 12px; padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,.04); }
+.game-score-row:last-child { border-bottom: none; }
+.game-score-row.is-me { color: #a78bfa; }
+.game-score-rank { font-family: 'Orbitron', monospace; font-size: 11px; color: #475569; min-width: 28px; }
+.game-score-alias { font-size: 14px; font-weight: 600; flex: 1; }
+.game-score-pts { font-family: 'Orbitron', monospace; font-size: 13px; color: #00f5c4; font-weight: 700; }
+.game-results-next { font-family: 'Share Tech Mono', monospace; font-size: 11px; color: #334155; text-align: center; letter-spacing: 1px; }
+
+/* FINISHED */
+.game-finished-card { background: rgba(15,15,24,.9); border: 1px solid rgba(139,92,246,.2); border-radius: 20px; padding: 32px 28px; display: flex; flex-direction: column; gap: 20px; }
+.game-finished-title { font-family: 'Orbitron', monospace; font-size: 22px; color: #8b5cf6; text-align: center; letter-spacing: 2px; }
+.game-ranking { display: flex; flex-direction: column; gap: 10px; }
+.game-rank-row { display: flex; align-items: center; gap: 14px; background: rgba(255,255,255,.03); border: 1px solid rgba(255,255,255,.07); border-radius: 10px; padding: 12px 16px; transition: border-color .2s; }
+.game-rank-row.is-me { border-color: rgba(139,92,246,.35); background: rgba(139,92,246,.06); }
+.game-rank-row.rank-1 { border-color: rgba(251,191,36,.3); background: rgba(251,191,36,.04); }
+.game-rank-row.rank-2 { border-color: rgba(148,163,184,.2); }
+.game-rank-row.rank-3 { border-color: rgba(180,120,60,.2); }
+.game-rank-pos { font-family: 'Orbitron', monospace; font-size: 13px; color: #475569; min-width: 30px; }
+.game-rank-row.rank-1 .game-rank-pos { color: #fbbf24; }
+.game-rank-alias { font-size: 16px; font-weight: 700; flex: 1; color: #e2e8f0; }
+.game-rank-score { font-family: 'Orbitron', monospace; font-size: 15px; color: #00f5c4; font-weight: 700; }
+.game-empty-msg { font-family: 'Share Tech Mono', monospace; font-size: 12px; color: #475569; text-align: center; }
+
+/* RETURN ROW */
+.game-return-row { display: flex; flex-direction: column; align-items: center; gap: 10px; margin-top: 4px; }
+.game-return-btn { font-family: 'Orbitron', monospace; font-size: 13px; font-weight: 700; background: linear-gradient(135deg, #00f5c4, #38bdf8); color: #08080e; border: none; padding: 14px 32px; border-radius: 10px; cursor: pointer; letter-spacing: 1px; transition: all .2s; }
+.game-return-btn:hover { transform: translateY(-2px); box-shadow: 0 0 20px rgba(0,245,196,.35); }
+.game-return-countdown { font-family: 'Share Tech Mono', monospace; font-size: 11px; color: #334155; letter-spacing: 1px; }
+
+/* REVEAL ANIMATION */
+.game-reveal-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  min-height: 340px;
+  background: rgba(139,92,246,.06);
+  border: 1px solid rgba(139,92,246,.35);
+  border-radius: 24px;
+  padding: 48px 32px;
+  text-align: center;
+  animation: revealFadeIn .5s ease both;
+}
+.game-reveal-kicker {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 11px;
+  color: #8b5cf6;
+  letter-spacing: 5px;
+  text-transform: uppercase;
+}
+.game-reveal-headline {
+  font-family: 'Orbitron', monospace;
+  font-size: clamp(22px, 5vw, 32px);
+  font-weight: 900;
+  color: #a78bfa;
+  letter-spacing: 2px;
+  animation: glowPurple 1.2s ease-in-out infinite alternate;
+}
+.game-reveal-alias {
+  font-family: 'Orbitron', monospace;
+  font-size: clamp(36px, 8vw, 58px);
+  font-weight: 900;
+  color: #fff;
+  letter-spacing: 3px;
+  text-shadow: 0 0 40px rgba(139,92,246,.7), 0 0 80px rgba(139,92,246,.3);
+  animation: revealZoom .7s cubic-bezier(.34,1.56,.64,1) .3s both;
+}
+.game-reveal-desc {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 13px;
+  color: #64748b;
+  letter-spacing: 1px;
+}
+.game-reveal-timer {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 11px;
+  color: #334155;
+  letter-spacing: 1px;
+  margin-top: 8px;
+}
+@keyframes revealFadeIn {
+  from { opacity: 0; transform: scale(.95); }
+  to   { opacity: 1; transform: scale(1); }
+}
+@keyframes revealZoom {
+  from { opacity: 0; transform: scale(.3); }
+  to   { opacity: 1; transform: scale(1); }
+}
+@keyframes glowPurple {
+  from { text-shadow: 0 0 10px rgba(139,92,246,.3); }
+  to   { text-shadow: 0 0 30px rgba(139,92,246,.9), 0 0 60px rgba(139,92,246,.4); }
+}
+
+/* RESPONSIVE */
+@media (max-width: 600px) {
+  .game-main { padding: 18px 14px 36px; gap: 14px; }
+  .game-nav { padding: 12px 16px; }
+  .game-logo { font-size: 11px; letter-spacing: 2px; }
+  .game-timer-block { padding: 10px 14px; }
+  .game-timer-num { font-size: 36px; }
+  .game-prompt-card { padding: 20px 16px; }
+  .game-prompt-content { font-size: 15px; }
+  .game-players-list { gap: 6px; }
+  .game-player-chip { padding: 6px 10px; font-size: 13px; }
+  .game-finished-card { padding: 22px 16px; gap: 16px; }
+  .game-finished-title { font-size: 17px; }
+  .game-rank-row { padding: 10px 12px; gap: 10px; }
+  .game-rank-alias { font-size: 14px; }
+  .game-rank-score { font-size: 13px; }
+  .game-return-btn { font-size: 12px; padding: 13px 24px; }
+  .game-result-item { padding: 12px 14px; }
+  .game-result-text { font-size: 14px; }
+  .game-vote-btn { width: 100%; text-align: center; }
+}
