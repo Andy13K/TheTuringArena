@@ -2,14 +2,15 @@
 import { useEffect, useState } from 'react';
 import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { useAlerts } from '../context/AlertContext';
 import './Login.css';
 
 export default function LoginPage() {
   const [params] = useSearchParams();
   const [form, setForm] = useState({ username: '', password: '' });
-  const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const { login, user } = useAuth();
+  const { notify } = useAlerts();
   const navigate = useNavigate();
   const isAdmin = params.get('admin') === '1';
 
@@ -21,13 +22,11 @@ export default function LoginPage() {
 
   const set = (k: 'username' | 'password', v: string) => {
     setForm(f => ({ ...f, [k]: v }));
-    setError('');
   };
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setLoading(true);
-    setError('');
     try {
       const res = await fetch('/api/auth/login', {
         method: 'POST',
@@ -36,17 +35,17 @@ export default function LoginPage() {
       });
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error || 'Error');
+        notify(data.error || 'Error', 'error');
         return;
       }
       if (data.user.role !== 'admin') {
-        setError('Este acceso es solo para administradores');
+        notify('Este acceso es solo para administradores', 'error');
         return;
       }
       login(data.token, data.user);
       navigate('/admin', { replace: true });
     } catch {
-      setError('No se pudo conectar con el servidor');
+      notify('No se pudo conectar con el servidor', 'error');
     } finally {
       setLoading(false);
     }
@@ -86,8 +85,6 @@ export default function LoginPage() {
               required
             />
           </label>
-
-          {error && <div className="auth-error">{error}</div>}
 
           <button type="submit" className="auth-submit" disabled={loading}>
             {loading ? 'Cargando...' : 'Entrar'}

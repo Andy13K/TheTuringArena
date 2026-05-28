@@ -1,0 +1,222 @@
+.audio-control {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 80;
+  font-family: 'Share Tech Mono', monospace;
+}
+
+.audio-toggle {
+  min-height: 38px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid rgba(0, 245, 196, .45);
+  background: rgba(8, 8, 14, .92);
+  color: #00f5c4;
+  border-radius: 8px;
+  padding: 9px 12px;
+  font-family: inherit;
+  font-size: 11px;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  backdrop-filter: blur(12px);
+  transition: transform .16s ease, border-color .16s ease, background .16s ease, color .16s ease;
+}
+
+.audio-toggle:hover {
+  transform: translateY(-1px);
+  border-color: rgba(0, 245, 196, .72);
+  background: rgba(0, 245, 196, .08);
+}
+
+.audio-toggle:active {
+  transform: translateY(0) scale(.98);
+}
+
+.audio-toggle.is-off {
+  color: #64748b;
+  border-color: rgba(100, 116, 139, .4);
+}
+
+.audio-speaker {
+  width: 16px;
+  height: 16px;
+  display: inline-flex;
+  color: currentColor;
+}
+
+.audio-speaker svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.audio-speaker svg path:first-child {
+  fill: currentColor;
+  stroke: none;
+}
+
+.audio-toggle.is-off .audio-wave {
+  opacity: .25;
+}
+
+.audio-menu {
+  position: absolute;
+  right: calc(100% + 8px);
+  bottom: 0;
+  width: min(248px, calc(100vw - 28px));
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  border: 1px solid rgba(0, 245, 196, .22);
+  background: rgba(8, 8, 14, .96);
+  border-radius: 8px;
+  padding: 8px;
+  backdrop-filter: blur(14px);
+  box-shadow: 0 16px 32px rgba(0, 0, 0, .28);
+  opacity: 0;
+  transform: translateY(6px);
+  pointer-events: none;
+  transition: opacity .16s ease, transform .16s ease;
+}
+
+.audio-control.menu-open .audio-menu {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.audio-menu button {
+  min-height: 32px;
+  border: 1px solid rgba(255, 255, 255, .09);
+  background: transparent;
+  color: #64748b;
+  border-radius: 6px;
+  padding: 7px 8px;
+  font-family: inherit;
+  font-size: 9px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  transition: border-color .16s ease, background .16s ease, color .16s ease;
+}
+
+.audio-menu button:hover:not(:disabled) {
+  border-color: rgba(0, 245, 196, .3);
+  color: #94a3b8;
+}
+
+.audio-menu button:active:not(:disabled) {
+  transform: scale(.98);
+}
+
+.audio-menu button.active {
+  color: #00f5c4;
+  border-color: rgba(0, 245, 196, .3);
+  background: rgba(0, 245, 196, .075);
+}
+
+.audio-menu button:nth-child(1) {
+  color: #fb7185;
+  border-color: rgba(244, 63, 94, .42);
+  background: rgba(244, 63, 94, .08);
+}
+
+.audio-menu button:nth-child(1):hover:not(:disabled) {
+  border-color: rgba(244, 63, 94, .7);
+  color: #fda4af;
+}
+
+.audio-menu button:nth-child(2) {
+  color: #a78bfa;
+  border-color: rgba(139, 92, 246, .42);
+  background: rgba(139, 92, 246, .08);
+}
+
+.audio-menu button:nth-child(2):hover:not(:disabled) {
+  border-color: rgba(139, 92, 246, .7);
+  color: #c4b5fd;
+}
+
+.audio-menu button:nth-child(3) {
+  color: #00f5c4;
+  border-color: rgba(0, 245, 196, .38);
+  background: rgba(0, 245, 196, .075);
+}
+
+.audio-menu button:nth-child(3):hover:not(:disabled) {
+  border-color: rgba(0, 245, 196, .7);
+  color: #5fffe0;
+}
+
+.audio-menu button:disabled,
+.audio-volume:has(input:disabled) {
+  opacity: .42;
+  cursor: not-allowed;
+}
+
+.audio-volume {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  border-top: 1px solid rgba(255, 255, 255, .07);
+  padding-top: 7px;
+  color: #64748b;
+  font-size: 9px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.audio-volume input[type="range"] {
+  width: 100%;
+  accent-color: #00f5c4;
+}
+
+@media (max-width: 620px) {
+  .audio-control {
+    top: 12px;
+    right: 12px;
+    bottom: auto;
+    z-index: 120;
+  }
+
+  .audio-control.in-game {
+    top: auto;
+    right: 12px;
+    bottom: 12px;
+  }
+
+  .audio-toggle {
+    min-height: 38px;
+    padding: 9px 10px;
+    border-radius: 8px;
+  }
+
+  .audio-status {
+    display: none;
+  }
+
+  .audio-menu {
+    width: min(224px, calc(100vw - 24px));
+    grid-template-columns: 1fr;
+    right: 0;
+    top: calc(100% + 8px);
+    bottom: auto;
+  }
+
+  .audio-control.in-game .audio-menu {
+    top: auto;
+    bottom: calc(100% + 8px);
+  }
+
+  .audio-volume {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+}

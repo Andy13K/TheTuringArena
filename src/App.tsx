@@ -1,6 +1,8 @@
 // src/App.tsx  — Router principal
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
+import { AlertProvider } from './context/AlertContext';
+import { AudioProvider } from './context/AudioProvider';
 import LandingPage from './pages/Landing';
 import LoginPage from './pages/Login';
 import AdminPage from './pages/Admin';
@@ -38,7 +40,11 @@ function AppRoutes() {
 export default function App() {
   return (
     <AuthProvider>
-      <AppRoutes />
+      <AlertProvider>
+        <AudioProvider>
+          <AppRoutes />
+        </AudioProvider>
+      </AlertProvider>
     </AuthProvider>
   );
 }

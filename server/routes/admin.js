@@ -5,9 +5,33 @@ import db from '../db.js';
 import { adminMiddleware } from '../middleware/auth.js';
 
 const router = Router();
+const VALID_PROMPT_MODES = ['libre', 'interrogatorio', 'pulso_humano'];
 
 // Todos los endpoints de admin requieren rol admin
 router.use(adminMiddleware);
+
+function closeEmptyRooms(io = null) {
+  const emptyRooms = db.prepare(`
+    SELECT r.id
+    FROM rooms r
+    LEFT JOIN room_players rp ON rp.room_id = r.id AND rp.is_ai = 0
+    WHERE r.status NOT IN ('closed', 'finished')
+    GROUP BY r.id
+    HAVING COUNT(rp.user_id) = 0
+  `).all();
+  const finishSessions = db.prepare(
+    "UPDATE game_sessions SET status = 'finished', current_phase = 'finished', ended_at = COALESCE(ended_at, CURRENT_TIMESTAMP), updated_at = CURRENT_TIMESTAMP WHERE room_id = ? AND status = 'playing'"
+  );
+  const closeRoom = db.prepare("UPDATE rooms SET status = 'closed' WHERE id = ?");
+  const clearPlayers = db.prepare('DELETE FROM room_players WHERE room_id = ?');
+  for (const room of emptyRooms) {
+    finishSessions.run(room.id);
+    closeRoom.run(room.id);
+    clearPlayers.run(room.id);
+    if (io) io.to(room.id).emit('room:dissolved', { roomCode: room.id, reason: 'empty' });
+  }
+  return emptyRooms.length;
+}
 
 // ── USUARIOS ─────────────────────────────────────────────────
 
@@ -119,7 +143,7 @@ router.post('/game-prompts', (req, res) => {
   const { mode, title, content, type, duration_seconds, order_index } = req.body;
   if (!title?.trim() || !content?.trim())
     return res.status(400).json({ error: 'Título y contenido son requeridos' });
-  if (!['libre', 'interrogatorio'].includes(mode))
+  if (!VALID_PROMPT_MODES.includes(mode))
     return res.status(400).json({ error: 'Modo inválido' });
   const result = db.prepare(
     'INSERT INTO game_prompts (mode, title, content, type, duration_seconds, order_index, is_active) VALUES (?, ?, ?, ?, ?, ?, 1)'
@@ -135,7 +159,7 @@ router.put('/game-prompts/:id', (req, res) => {
   const prompt = db.prepare('SELECT * FROM game_prompts WHERE id = ?').get(id);
   if (!prompt) return res.status(404).json({ error: 'Prompt no encontrado' });
   const newMode = mode ?? prompt.mode;
-  if (!['libre', 'interrogatorio'].includes(newMode))
+  if (!VALID_PROMPT_MODES.includes(newMode))
     return res.status(400).json({ error: 'Modo inválido' });
   db.prepare(`
     UPDATE game_prompts
@@ -171,6 +195,7 @@ router.delete('/game-prompts/:id', (req, res) => {
 
 // GET /api/admin/rooms
 router.get('/rooms', (req, res) => {
+  closeEmptyRooms(req.app.get('io'));
   const rooms = db.prepare(`
     SELECT r.id, r.mode, r.status, r.created_at,
            COALESCE(u.display_name, u.username) as host_username,
@@ -180,7 +205,7 @@ router.get('/rooms', (req, res) => {
     LEFT JOIN users u ON u.id = r.host_id
     LEFT JOIN room_players rp ON rp.room_id = r.id
     LEFT JOIN game_sessions gs ON gs.room_id = r.id AND gs.status = 'playing'
-    WHERE r.status != 'finished'
+    WHERE r.status NOT IN ('finished', 'closed')
     GROUP BY r.id
     ORDER BY r.created_at DESC
   `).all();
@@ -190,14 +215,140 @@ router.get('/rooms', (req, res) => {
 // DELETE /api/admin/rooms/:code — forzar cierre
 router.delete('/rooms/:code', (req, res) => {
   const code = req.params.code.toUpperCase();
-  db.prepare("UPDATE rooms SET status = 'finished' WHERE id = ?").run(code);
+  const room = db.prepare('SELECT id FROM rooms WHERE id = ?').get(code);
+  if (!room) return res.status(404).json({ error: 'Sala no encontrada' });
+
+  db.prepare("UPDATE rooms SET status = 'closed' WHERE id = ?").run(code);
+  db.prepare('DELETE FROM room_players WHERE room_id = ?').run(code);
   db.prepare(
     "UPDATE game_sessions SET status = 'finished', ended_at = CURRENT_TIMESTAMP WHERE room_id = ? AND status = 'playing'"
   ).run(code);
+  const io = req.app.get('io');
+  if (io) io.to(code).emit('room:dissolved', { roomCode: code, reason: 'admin_closed' });
   res.json({ ok: true });
 });
 
 // ── STATS ─────────────────────────────────────────────────────
+
+router.get('/sessions', (req, res) => {
+  const sessions = db.prepare(`
+    SELECT gs.id, gs.room_id, gs.mode, gs.status, gs.current_phase, gs.current_round,
+           gs.started_at, gs.ended_at, r.status as room_status,
+           COALESCE(
+             NULLIF((SELECT COUNT(*) FROM game_session_players WHERE game_session_id = gs.id), 0),
+             NULLIF((SELECT COUNT(DISTINCT player_id) FROM player_scores WHERE game_session_id = gs.id), 0),
+             NULLIF((SELECT COUNT(DISTINCT player_id) FROM player_answers WHERE game_session_id = gs.id), 0),
+             0
+           ) as player_count,
+           COALESCE((SELECT COUNT(*) FROM game_session_players WHERE game_session_id = gs.id AND is_ai = 1), 0) as ai_count,
+           COUNT(DISTINCT gr.id) as round_count,
+           COUNT(DISTINCT gm.id) as message_count,
+           COUNT(DISTINCT pa.id) as answer_count,
+           COUNT(DISTINCT v.id) as vote_count
+    FROM game_sessions gs
+    LEFT JOIN rooms r ON r.id = gs.room_id
+    LEFT JOIN game_rounds gr ON gr.game_session_id = gs.id
+    LEFT JOIN game_messages gm ON gm.game_session_id = gs.id
+    LEFT JOIN player_answers pa ON pa.game_session_id = gs.id
+    LEFT JOIN votes v ON v.game_session_id = gs.id
+    GROUP BY gs.id
+    ORDER BY gs.started_at DESC
+    LIMIT 100
+  `).all();
+  res.json({ sessions });
+});
+
+router.get('/sessions/:id', (req, res) => {
+  const id = Number(req.params.id);
+  const session = db.prepare(`
+    SELECT gs.*, r.status as room_status
+    FROM game_sessions gs
+    LEFT JOIN rooms r ON r.id = gs.room_id
+    WHERE gs.id = ?
+  `).get(id);
+  if (!session) return res.status(404).json({ error: 'Partida no encontrada' });
+  let settings = {};
+  try { settings = JSON.parse(session.settings_snapshot || '{}'); } catch {}
+
+  let players = db.prepare(`
+    SELECT gsp.*, COALESCE(u.display_name, u.username) as current_username
+    FROM game_session_players gsp
+    LEFT JOIN users u ON u.id = gsp.player_id
+    WHERE gsp.game_session_id = ?
+    ORDER BY gsp.is_ai ASC, gsp.joined_at ASC
+  `).all(id);
+  if (!players.length) {
+    players = db.prepare(`
+      SELECT DISTINCT pa.player_id, COALESCE(u.display_name, u.username) as username,
+             COALESCE(u.display_name, u.username) as current_username,
+             COALESCE(u.display_name, u.username) as alias,
+             'player' as role,
+             0 as is_ai
+      FROM player_answers pa
+      LEFT JOIN users u ON u.id = pa.player_id
+      WHERE pa.game_session_id = ?
+      UNION
+      SELECT DISTINCT ps.player_id, COALESCE(u.display_name, u.username) as username,
+             COALESCE(u.display_name, u.username) as current_username,
+             COALESCE(u.display_name, u.username) as alias,
+             'player' as role,
+             0 as is_ai
+      FROM player_scores ps
+      LEFT JOIN users u ON u.id = ps.player_id
+      WHERE ps.game_session_id = ?
+    `).all(id, id);
+  }
+  const rounds = db.prepare(`
+    SELECT gr.*, gp.title as prompt_title, gp.content as prompt_content, gp.type as prompt_type
+    FROM game_rounds gr
+    LEFT JOIN game_prompts gp ON gp.id = gr.prompt_id
+    WHERE gr.game_session_id = ?
+    ORDER BY gr.round_number ASC
+  `).all(id).map(r => {
+    try { return { ...r, result_metadata: r.result_metadata ? JSON.parse(r.result_metadata) : null }; }
+    catch { return { ...r, result_metadata: null }; }
+  });
+  const messages = db.prepare(`
+    SELECT gm.*, COALESCE(gsp.alias, u.display_name, u.username) as alias, COALESCE(gsp.is_ai, 0) as is_ai
+    FROM game_messages gm
+    LEFT JOIN game_session_players gsp ON gsp.game_session_id = gm.game_session_id AND gsp.player_id = gm.player_id
+    LEFT JOIN users u ON u.id = gm.player_id
+    WHERE gm.game_session_id = ?
+    ORDER BY gm.created_at ASC, gm.id ASC
+  `).all(id);
+  const answers = db.prepare(`
+    SELECT pa.*, COALESCE(gsp.alias, u.display_name, u.username) as alias, COALESCE(gsp.is_ai, 0) as is_ai
+    FROM player_answers pa
+    LEFT JOIN game_session_players gsp ON gsp.game_session_id = pa.game_session_id AND gsp.player_id = pa.player_id
+    LEFT JOIN users u ON u.id = pa.player_id
+    WHERE pa.game_session_id = ?
+    ORDER BY pa.round_id ASC, pa.submitted_at ASC
+  `).all(id);
+  const votes = db.prepare(`
+    SELECT v.*,
+           COALESCE(voter.alias, voterUser.display_name, voterUser.username) as voter_alias,
+           COALESCE(targetPlayer.alias, targetUser.display_name, targetUser.username) as target_alias,
+           pa.answer_text as target_answer
+    FROM votes v
+    LEFT JOIN game_session_players voter ON voter.game_session_id = v.game_session_id AND voter.player_id = v.voter_player_id
+    LEFT JOIN users voterUser ON voterUser.id = v.voter_player_id
+    LEFT JOIN player_answers pa ON pa.id = v.target_answer_id
+    LEFT JOIN game_session_players targetPlayer ON targetPlayer.game_session_id = v.game_session_id AND targetPlayer.player_id = pa.player_id
+    LEFT JOIN users targetUser ON targetUser.id = pa.player_id
+    WHERE v.game_session_id = ?
+    ORDER BY v.round_id ASC, v.created_at ASC
+  `).all(id);
+  const scores = db.prepare(`
+    SELECT ps.*, COALESCE(gsp.alias, u.display_name, u.username) as alias, COALESCE(gsp.is_ai, 0) as is_ai
+    FROM player_scores ps
+    LEFT JOIN game_session_players gsp ON gsp.game_session_id = ps.game_session_id AND gsp.player_id = ps.player_id
+    LEFT JOIN users u ON u.id = ps.player_id
+    WHERE ps.game_session_id = ?
+    ORDER BY ps.score DESC, alias ASC
+  `).all(id);
+
+  res.json({ session: { ...session, settings_snapshot: undefined, settings }, players, rounds, messages, answers, votes, scores });
+});
 
 // GET /api/admin/stats
 router.get('/stats', (req, res) => {

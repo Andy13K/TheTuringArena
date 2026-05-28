@@ -2,31 +2,22 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { useAlerts } from '../context/AlertContext';
+import { audioService } from '../services/audioService';
 import './Landing.css';
 
 export default function LandingPage() {
   const { user, login, logout } = useAuth();
+  const { notify } = useAlerts();
   const navigate = useNavigate();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [playerName, setPlayerName] = useState('');
-  const [playError, setPlayError] = useState('');
   const [playLoading, setPlayLoading] = useState(false);
-  const [showNameAlert, setShowNameAlert] = useState(false);
-  const [nameAlertClosing, setNameAlertClosing] = useState(false);
-  const [nameAlertSeconds, setNameAlertSeconds] = useState(3);
 
   function requestName() {
-    setShowNameAlert(true);
-    setNameAlertClosing(false);
-    setNameAlertSeconds(3);
-    setPlayError('Escribe un nombre (mínimo 2 caracteres)');
+    notify('Coloque su nombre o apodo para entrar a la arena.', 'error', 'NOMBRE REQUERIDO');
     document.querySelector<HTMLInputElement>('.anon-input')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     setTimeout(() => document.querySelector<HTMLInputElement>('.anon-input')?.focus(), 250);
-  }
-
-  function hideNameAlert() {
-    setNameAlertClosing(true);
-    window.setTimeout(() => setShowNameAlert(false), 420);
   }
 
   async function handlePlay(e: React.FormEvent) {
@@ -36,7 +27,6 @@ export default function LandingPage() {
       requestName();
       return;
     }
-    setPlayError('');
     setPlayLoading(true);
     try {
       const res = await fetch('/api/auth/anonymous', {
@@ -46,14 +36,17 @@ export default function LandingPage() {
       });
       const data = await res.json();
       if (!res.ok) {
-        setPlayError(data.error ?? 'Error al iniciar sesión');
+        audioService.playSfx('error');
+        notify(data.error ?? 'Error al iniciar sesion', 'error');
         setPlayLoading(false);
         return;
       }
+      audioService.playSfx('success');
       login(data.token, data.user);
       navigate('/lobby');
     } catch {
-      setPlayError('Error de conexión. ¿Está el servidor activo?');
+      audioService.playSfx('error');
+      notify('Error de conexion. Revise que el servidor este activo.', 'error');
       setPlayLoading(false);
     }
   }
@@ -114,18 +107,6 @@ export default function LandingPage() {
     return () => { cancelAnimationFrame(animId); window.removeEventListener('resize', resize); };
   }, []);
 
-  useEffect(() => {
-    if (!showNameAlert) return;
-    const countdown = window.setInterval(() => {
-      setNameAlertSeconds(seconds => Math.max(1, seconds - 1));
-    }, 1000);
-    const timer = window.setTimeout(hideNameAlert, 3000);
-    return () => {
-      window.clearInterval(countdown);
-      window.clearTimeout(timer);
-    };
-  }, [showNameAlert]);
-
   return (
     <div className="landing">
       <canvas ref={canvasRef} className="landing-canvas" />
@@ -169,7 +150,7 @@ export default function LandingPage() {
         {user ? (
           <div className="hero-cta">
             <button className="btn-hero" onClick={() => navigate('/lobby')}>
-              Ir al Lobby →
+              Ir al Lobby
             </button>
             <button className="btn-hero-ghost" onClick={() => document.getElementById('how')?.scrollIntoView({ behavior: 'smooth' })}>
               ¿Cómo se juega?
@@ -182,15 +163,14 @@ export default function LandingPage() {
               type="text"
               placeholder="Tu nombre o apodo..."
               value={playerName}
-              onChange={e => { setPlayerName(e.target.value); setPlayError(''); hideNameAlert(); }}
+              onChange={e => setPlayerName(e.target.value)}
               maxLength={30}
               autoComplete="off"
               autoFocus
             />
             <button className="btn-hero" type="submit" disabled={playLoading}>
-              {playLoading ? 'Entrando...' : 'Jugar →'}
+              {playLoading ? 'Entrando...' : 'Jugar'}
             </button>
-            {playError && <span className="anon-error">{playError}</span>}
             <button
               type="button"
               className="btn-hero-ghost anon-howto"
@@ -201,7 +181,7 @@ export default function LandingPage() {
           </form>
         )}
         <div className="hero-stats">
-          <div className="stat"><span className="stat-n">2</span><span className="stat-l">Modos de juego</span></div>
+          <div className="stat"><span className="stat-n">3</span><span className="stat-l">Modos de juego</span></div>
           <div className="stat-sep" />
           <div className="stat"><span className="stat-n">4–8</span><span className="stat-l">Jugadores</span></div>
           <div className="stat-sep" />
@@ -212,12 +192,12 @@ export default function LandingPage() {
       {/* HOW TO PLAY */}
       <section className="landing-how" id="how">
         <div className="section-label">CÓMO SE JUEGA</div>
-        <h2 className="section-title">Tres fases. Un impostor.</h2>
+        <h2 className="section-title">Habla, observa y vota al impostor.</h2>
         <div className="steps">
           {[
-            { n: '01', title: 'Regístrate y únete', desc: 'Crea tu cuenta, obtén un código de sala o únete a la de un amigo. Todos reciben un alias aleatorio al empezar.' },
-            { n: '02', title: 'La IA se infiltra', desc: 'Un slot es ocupado por la IA Jugadora con un perfil ficticio de persona real. Participa en el chat como uno más.' },
-            { n: '03', title: 'Detecta al impostor', desc: 'Conversa, interroga, analiza los patrones. Al final vota a quién crees que es la máquina. ¿Acertarás?' },
+            { n: '01', title: 'Crea una sala', desc: 'El anfitrion elige el modo, comparte el codigo y configura tiempos. Al iniciar, cada jugador recibe un alias secreto.' },
+            { n: '02', title: 'La IA entra al grupo', desc: 'La IA Jugadora participa como si fuera una persona real. Puede opinar, defenderse y adaptarse al tono de la conversacion.' },
+            { n: '03', title: 'Voten con criterio', desc: 'Lean patrones, respuestas raras, silencios y contradicciones. Al final cada jugador vota por quien cree que era la IA.' },
           ].map(s => (
             <div key={s.n} className="step-card">
               <div className="step-num">{s.n}</div>
@@ -231,18 +211,40 @@ export default function LandingPage() {
       {/* MODOS */}
       <section className="landing-modes">
         <div className="section-label">MODOS DE JUEGO</div>
+        <h2 className="section-title modes-title">Elige el ritmo de la partida</h2>
         <div className="modes-grid">
-          <div className="mode-card mode-libre">
-            <div className="mode-icon">〜</div>
-            <h3>Modo Libre</h3>
-            <p>Conversación libre de 4 minutos sobre un tema aleatorio. La IA participa sola. Los jugadores votan al final.</p>
-            <div className="mode-tag">4 min · chat libre · votación humana</div>
-          </div>
           <div className="mode-card mode-inter">
-            <div className="mode-icon">⚖</div>
+            <div className="mode-kicker">MODO 01</div>
             <h3>Modo Interrogatorio</h3>
-            <p>La IA Maestra hace preguntas directas. Todos responden. Al final deduce quién es la IA basándose en las respuestas.</p>
-            <div className="mode-tag">4 preguntas · la Maestra adivina</div>
+            <p>La IA Maestra lanza preguntas por rondas. Cada jugador responde y despues se vota por la respuesta mas sospechosa.</p>
+            <ul className="mode-flow">
+              <li>Preguntas cortas para revelar estilo, memoria y coherencia.</li>
+              <li>Los jugadores comparan respuestas en cada ronda.</li>
+              <li>Gana quien detecte mejor al impostor durante la partida.</li>
+            </ul>
+            <div className="mode-tag">rondas - respuestas - sospechas</div>
+          </div>
+          <div className="mode-card mode-pulso">
+            <div className="mode-kicker">MODO 02</div>
+            <h3>Pulso Humano</h3>
+            <p>Partidas rapidas con desafios de reaccion humana. La IA tiene que sonar natural bajo presion y con poco tiempo.</p>
+            <ul className="mode-flow">
+              <li>Decisiones con opciones, frases populares e historias incompletas.</li>
+              <li>Respuestas breves para notar reflejos, dudas y errores humanos.</li>
+              <li>Ideal para jugar varias rondas seguidas sin conversaciones largas.</li>
+            </ul>
+            <div className="mode-tag">rapido - impulsivo - varias rondas</div>
+          </div>
+          <div className="mode-card mode-libre">
+            <div className="mode-kicker">MODO 03</div>
+            <h3>Modo Libre</h3>
+            <p>Una sola conversacion central. La IA Maestra plantea un tema y todos hablan durante el tiempo que configure el anfitrion.</p>
+            <ul className="mode-flow">
+              <li>Tema inicial pensado para debatir sin respuestas obvias.</li>
+              <li>La IA Jugadora espera participacion humana antes de responder.</li>
+              <li>Al cerrar el chat, todos votan por quien creen que era la IA.</li>
+            </ul>
+            <div className="mode-tag">2-5 min - chat abierto - voto final</div>
           </div>
         </div>
       </section>
@@ -261,26 +263,14 @@ export default function LandingPage() {
             requestName();
           }}
         >
-          {user ? 'Ir al Lobby →' : 'Jugar ahora →'}
+          {user ? 'Ir al Lobby' : 'Jugar ahora'}
         </button>
       </section>
 
-      {showNameAlert && (
-        <div className={`name-alert ${nameAlertClosing ? 'is-closing' : ''}`} role="alert" aria-live="assertive">
-          <div className="name-alert-panel">
-            <div>
-              <span className="name-alert-kicker">NOMBRE REQUERIDO</span>
-              <p>Coloque su nombre o apodo para entrar a la arena.</p>
-            </div>
-            <span className="name-alert-loader" aria-hidden="true">{nameAlertSeconds}</span>
-          </div>
-        </div>
-      )}
-
       {/* FOOTER */}
       <footer className="landing-footer">
-        <span className="logo-dot small" /> THE TURING ARENA · Proyecto IA
-        <span className="footer-admin" onClick={() => navigate('/admin')}>·admin·</span>
+        <span className="logo-dot small" /> THE TURING ARENA - Proyecto IA
+        <span className="footer-admin" onClick={() => navigate('/admin')}>admin</span>
       </footer>
     </div>
   );

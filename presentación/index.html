@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>The Turing Arena - Presentación</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="ambient" aria-hidden="true">
+      <span class="wave wave-one"></span>
+      <span class="wave wave-two"></span>
+      <span class="wave wave-three"></span>
+      <span class="signal signal-one"></span>
+      <span class="signal signal-two"></span>
+      <span class="signal signal-three"></span>
+    </div>
+
+    <div class="deck-shell">
+      <header class="deck-topbar">
+        <div class="brand">
+          <span class="brand-dot"></span>
+          <span>The Turing Arena</span>
+        </div>
+        <div class="deck-meta">
+          <span id="slideLabel">01 / 15</span>
+          <span>Curso de Inteligencia Artificial</span>
+        </div>
+      </header>
+
+      <main class="deck" id="deck" aria-live="polite">
+        <section class="slide is-active title-slide" data-title="Inicio">
+          <div class="slide-content wide">
+            <p class="kicker">Proyecto final</p>
+            <h1>The Turing Arena</h1>
+            <p class="lead">
+              Un juego multijugador inspirado en la Prueba de Turing, donde los jugadores humanos intentan descubrir quién es la IA.
+            </p>
+            <div class="title-actions">
+              <span>React</span>
+              <span>Node.js</span>
+              <span>Socket.IO</span>
+              <span>SQLite</span>
+              <span>Groq API</span>
+            </div>
+            <div class="team-list" aria-label="Integrantes del proyecto">
+              <div><strong>Carlos Giovanni Martinez Aldana</strong><span>0909-22-19157</span></div>
+              <div><strong>Andy Fabricio Aquíno Escobar</strong><span>0909-22-1669</span></div>
+              <div><strong>Erick Andrey Ortiz Guerra</strong><span>0909-22-17063</span></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="slide" data-title="Idea">
+          <div class="slide-content two-column">
+            <div>
+              <p class="kicker">Concepto central</p>
+              <h2>La Prueba de Turing convertida en juego</h2>
+              <p>
+                En vez de explicar la Prueba de Turing solo como teoría, el proyecto la convierte en una experiencia social: hablar, responder, observar y votar.
+              </p>
+            </div>
+            <div class="callout-panel">
+              <span class="panel-label">Pregunta clave</span>
+              <strong>¿Puede una IA comportarse de forma tan natural que los humanos no logren identificarla?</strong>
+            </div>
+          </div>
+        </section>
+
+        <section class="slide" data-title="Experiencia">
+          <div class="slide-content">
+            <p class="kicker">Experiencia del usuario</p>
+            <h2>Cómo se vive una partida</h2>
+            <div class="flow-line">
+              <div><span>1</span><strong>Nombre</strong><small>El jugador entra sin registro complejo.</small></div>
+              <div><span>2</span><strong>Sala</strong><small>Crea o se une con un código.</small></div>
+              <div><span>3</span><strong>Ronda</strong><small>Responde, conversa o completa retos.</small></div>
+              <div><span>4</span><strong>Voto</strong><small>Elige quién parece IA.</small></div>
+              <div><span>5</span><strong>Revelación</strong><small>Se muestra si ganó la IA o los humanos.</small></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="slide" data-title="Modos">
+          <div class="slide-content">
+            <p class="kicker">Modos de juego</p>
+            <h2>Tres formas de poner a prueba a la IA</h2>
+            <div class="mode-grid">
+              <article>
+                <span>Modo 01</span>
+                <h3>Interrogatorio</h3>
+                <p>Preguntas por rondas. Cada jugador responde y luego se vota la respuesta más sospechosa.</p>
+              </article>
+              <article>
+                <span>Modo 02</span>
+                <h3>Pulso Humano</h3>
+                <p>Decisiones rápidas, frases populares incompletas e historias que deben continuarse.</p>
+              </article>
+              <article>
+                <span>Modo 03</span>
+                <h3>Modo Libre</h3>
+                <p>Chat abierto donde la IA debe conversar y mezclarse con los jugadores reales.</p>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <section class="slide" data-title="Stack y estructura">
+          <div class="slide-content">
+            <p class="kicker">Stack tecnológico</p>
+            <h2>Tecnologías y estructura del proyecto</h2>
+            <div class="tech-table">
+              <div><strong>React + TypeScript</strong><span>Interfaz web y pantallas del juego.</span></div>
+              <div><strong>Vite</strong><span>Servidor de desarrollo y compilación del frontend.</span></div>
+              <div><strong>Node.js + Express</strong><span>API, reglas del juego y control de salas.</span></div>
+              <div><strong>Socket.IO</strong><span>Eventos en tiempo real para sincronizar jugadores.</span></div>
+              <div><strong>SQLite</strong><span>Base de datos local para partidas, usuarios y votos.</span></div>
+              <div><strong>Groq API</strong><span>Generación de preguntas y comportamiento de IA.</span></div>
+              <div><strong>JWT</strong><span>Identificación segura de jugadores.</span></div>
+              <div><strong>Tone.js</strong><span>Música y efectos generados desde el navegador.</span></div>
+              <div><strong>HTML + CSS</strong><span>Estructura visual y estilos de la interfaz.</span></div>
+              <div><strong>JavaScript</strong><span>Lenguaje base de la aplicación web.</span></div>
+              <div><strong>better-sqlite3</strong><span>Conexión directa entre Node.js y SQLite.</span></div>
+              <div><strong>bcryptjs</strong><span>Protección de contraseñas del panel admin.</span></div>
+            </div>
+            <div class="component-map compact-map">
+              <article><span>src/pages</span><strong>Pantallas</strong><p>Landing, Lobby, Game y Admin.</p></article>
+              <article><span>src/context</span><strong>Estado compartido</strong><p>Auth, alertas y audio.</p></article>
+              <article><span>server/routes</span><strong>API</strong><p>Salas, respuestas, votos y admin.</p></article>
+              <article><span>server/services</span><strong>IA</strong><p>Prompts, contexto y respuestas.</p></article>
+            </div>
+          </div>
+        </section>
+
+        <section class="slide" data-title="Arquitectura">
+          <div class="slide-content">
+            <p class="kicker">Arquitectura</p>
+            <h2>Capas principales del sistema</h2>
+            <div class="architecture-diagram">
+              <div class="arch-node users"><strong>Jugadores</strong><small>Navegador / celular</small></div>
+              <div class="arch-node frontend"><strong>Frontend</strong><small>React + TypeScript + Vite</small></div>
+              <div class="arch-node backend"><strong>Backend</strong><small>Node.js + Express</small></div>
+              <div class="arch-connector">HTTP API + Socket.IO</div>
+              <div class="arch-node realtime"><strong>Tiempo real</strong><small>Eventos de sala, ronda, voto y chat</small></div>
+              <div class="arch-node database"><strong>Base de datos</strong><small>SQLite + better-sqlite3</small></div>
+              <div class="arch-node ai"><strong>IA</strong><small>Groq API desde backend</small></div>
+            </div>
+            <div class="technical-strip">
+              <span>Frontend renderiza la experiencia</span>
+              <span>Backend valida reglas</span>
+              <span>SQLite conserva estado</span>
+              <span>Groq genera comportamiento inteligente</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="slide" data-title="Backend y comunicación">
+          <div class="slide-content two-column">
+            <div>
+              <p class="kicker">Backend y comunicación</p>
+              <h2>REST para acciones, Socket.IO para eventos</h2>
+              <p>
+                El frontend muestra el juego, pero el backend valida las reglas. Las acciones directas viajan por API REST y los cambios en vivo llegan por Socket.IO.
+              </p>
+            </div>
+            <ul class="feature-list">
+              <li>REST: crear sala, unirse, responder y votar.</li>
+              <li>Socket.IO: jugadores, rondas, chat y resultados.</li>
+              <li>JWT: identifica quién hace cada acción.</li>
+              <li>Backend: controla fases, timers y reglas.</li>
+              <li>SQLite: conserva estado y resultados.</li>
+            </ul>
+          </div>
+        </section>
+
+        <section class="slide" data-title="Tiempo real">
+          <div class="slide-content">
+            <p class="kicker">Socket.IO</p>
+            <h2>Tiempo real explicado</h2>
+            <div class="realtime-flows">
+              <article>
+                <span>Flujo de respuesta</span>
+                <div class="realtime-chain">
+                  <strong>Jugador responde</strong>
+                  <i></i>
+                  <strong>Servidor valida</strong>
+                  <i></i>
+                  <strong>Todos ven avance</strong>
+                </div>
+                <p>Socket.IO avisa al grupo que alguien respondió sin revelar todavía quién es la IA.</p>
+              </article>
+              <article>
+                <span>Flujo de votación</span>
+                <div class="realtime-chain">
+                  <strong>Jugador vota</strong>
+                  <i></i>
+                  <strong>Servidor guarda voto</strong>
+                  <i></i>
+                  <strong>Todos ven resultados</strong>
+                </div>
+                <p>El servidor centraliza los votos para evitar inconsistencias entre celulares.</p>
+              </article>
+            </div>
+            <p class="support">
+              En pocas palabras: una acción ocurre en un celular, el servidor la valida y todos los demás reciben el cambio automáticamente.
+            </p>
+          </div>
+        </section>
+
+        <section class="slide" data-title="Datos y modelo">
+          <div class="slide-content">
+            <p class="kicker">Base de datos</p>
+            <h2>SQLite guarda el estado del juego</h2>
+            <div class="schema-grid">
+              <div><strong>users</strong><span>Jugadores anónimos y administradores.</span></div>
+              <div><strong>rooms</strong><span>Salas con código, anfitrión, modo y estado.</span></div>
+              <div><strong>room_players</strong><span>Jugadores dentro de cada sala y alias actuales.</span></div>
+              <div><strong>game_sessions</strong><span>Una partida completa dentro de una sala.</span></div>
+              <div><strong>game_rounds</strong><span>Rondas, fase actual, duración y tipo de reto.</span></div>
+              <div><strong>player_answers</strong><span>Respuestas enviadas por cada jugador.</span></div>
+              <div><strong>game_messages</strong><span>Mensajes del modo libre.</span></div>
+              <div><strong>votes</strong><span>Votos de sospecha hacia posibles IA.</span></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="slide" data-title="IA y prompts">
+          <div class="slide-content">
+            <p class="kicker">Inteligencia artificial</p>
+            <h2>Roles, prompts y contexto de juego</h2>
+            <div class="ai-roles">
+              <article>
+                <span>IA Maestra</span>
+                <h3>Genera el reto</h3>
+                <p>Crea preguntas, frases incompletas o situaciones coherentes para que las respuestas puedan compararse.</p>
+              </article>
+              <article>
+                <span>IA Jugadora</span>
+                <h3>Intenta camuflarse</h3>
+                <p>Analiza el contexto, observa respuestas humanas y trata de sonar como un jugador real.</p>
+              </article>
+            </div>
+            <div class="prompt-grid">
+              <article>
+                <strong>Preguntas dinámicas</strong>
+                <p>La IA Maestra evita repetir contenido y adapta los retos al modo de juego.</p>
+              </article>
+              <article>
+                <strong>Contexto de la ronda</strong>
+                <p>La IA Jugadora analiza respuestas humanas antes de responder cuando es posible.</p>
+              </article>
+              <article>
+                <strong>Estilo humano</strong>
+                <p>Se le pide responder corto, natural y sin sonar demasiado perfecta.</p>
+              </article>
+              <article>
+                <strong>Memoria de partida</strong>
+                <p>El servidor puede aprender del estilo de respuestas para ajustar la IA en rondas siguientes.</p>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <section class="slide" data-title="Seguridad IA">
+          <div class="slide-content two-column">
+            <div>
+              <p class="kicker">Diseño seguro</p>
+              <h2>La IA se llama desde el backend</h2>
+              <p>
+                El navegador nunca llama directamente a Groq. El backend actúa como intermediario para proteger llaves, controlar prompts y validar la información.
+              </p>
+            </div>
+            <div class="layer-stack">
+              <div>Navegador</div>
+              <div>Backend seguro</div>
+              <div>Groq API</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="slide" data-title="Experiencia y retos">
+          <div class="slide-content">
+            <p class="kicker">Interfaz y experiencia</p>
+            <h2>No es solo funcional, también se siente como juego</h2>
+            <div class="experience-grid">
+              <div><strong>Alias secretos</strong><span>Evitan votar por conocer a la persona.</span></div>
+              <div><strong>Temporizadores</strong><span>Crean presión y ritmo de partida.</span></div>
+              <div><strong>Revelación final</strong><span>Da cierre dramático al resultado.</span></div>
+              <div><strong>Audio dinámico</strong><span>Clicks, música, votación y cuenta regresiva.</span></div>
+              <div><strong>Responsive</strong><span>Funciona en celulares dentro de la misma red.</span></div>
+              <div><strong>Animaciones</strong><span>Ayudan a entender cambios de fase.</span></div>
+            </div>
+            <div class="challenge-list compact-challenges">
+              <article><span>Reto 01</span><strong>Sincronizar jugadores</strong><p>Todos deben ver la misma fase al mismo tiempo.</p></article>
+              <article><span>Reto 02</span><strong>Controlar rondas</strong><p>Evitar rondas duplicadas, timers cruzados o estados incorrectos.</p></article>
+              <article><span>Reto 03</span><strong>Humanizar la IA</strong><p>La IA no debe sonar perfecta, genérica o demasiado larga.</p></article>
+            </div>
+          </div>
+        </section>
+
+        <section class="slide" data-title="Relación con IA">
+          <div class="slide-content">
+            <p class="kicker">Curso de inteligencia artificial</p>
+            <h2>Conceptos de IA aplicados en el proyecto</h2>
+            <div class="ia-course-grid">
+              <article>
+                <span>Prueba de Turing</span>
+                <strong>Evaluación del comportamiento inteligente</strong>
+                <p>El juego traduce la pregunta clásica de Turing a una dinámica donde los humanos juzgan si una respuesta parece humana o artificial.</p>
+              </article>
+              <article>
+                <span>NLP</span>
+                <strong>Lenguaje natural</strong>
+                <p>La IA trabaja con texto escrito por personas, interpreta preguntas, responde y participa en conversaciones.</p>
+              </article>
+              <article>
+                <span>Prompts</span>
+                <strong>Instrucciones para el modelo</strong>
+                <p>El sistema guía a la IA Maestra y a la IA Jugadora con instrucciones sobre estilo, contexto, longitud y naturalidad.</p>
+              </article>
+              <article>
+                <span>Modelo generativo</span>
+                <strong>Creación de contenido</strong>
+                <p>Groq API permite generar preguntas, perfiles y respuestas dinámicas en lugar de depender solo de contenido fijo.</p>
+              </article>
+              <article>
+                <span>Contexto</span>
+                <strong>Respuestas con memoria de ronda</strong>
+                <p>La IA puede analizar mensajes y respuestas previas para intentar comportarse de forma más coherente con el grupo.</p>
+              </article>
+              <article>
+                <span>Evaluación humana</span>
+                <strong>Los jugadores como jueces</strong>
+                <p>La calidad de la IA no se mide solo con una fórmula, sino con la percepción de los participantes durante la partida.</p>
+              </article>
+            </div>
+            <div class="learning-strip">
+              <span>Prompts y contexto</span>
+              <span>Reglas desde backend</span>
+              <span>Estados en tiempo real</span>
+              <span>Pruebas multiusuario</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="slide" data-title="Cierre">
+          <div class="slide-content closing">
+            <p class="kicker">Conclusión</p>
+            <h2>Qué demuestra The Turing Arena</h2>
+            <p>
+              El proyecto combina desarrollo web, comunicación en tiempo real e inteligencia artificial para transformar una idea clásica de IA en una experiencia interactiva.
+            </p>
+            <div class="closing-statement">
+              La Prueba de Turing deja de ser solo una teoría y se convierte en una partida donde humanos e IA compiten por parecer humanos.
+            </div>
+          </div>
+        </section>
+
+        <section class="slide" data-title="Demostración">
+          <div class="slide-content closing demo-slide">
+            <p class="kicker">Demostración en vivo</p>
+            <h2>Ahora vamos a presentar el proyecto funcionando</h2>
+            <p>
+              Veremos el flujo real: entrada de jugadores, creación de sala, selección de modo, partida, votación y revelación final.
+            </p>
+            <div class="demo-steps">
+              <span>1. Entrar con nombre</span>
+              <span>2. Crear o unirse a sala</span>
+              <span>3. Jugar una ronda</span>
+              <span>4. Votar por la IA</span>
+              <span>5. Ver la revelación final</span>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer class="deck-controls">
+        <button id="prevBtn" type="button" aria-label="Slide anterior">Anterior</button>
+        <div class="progress" aria-hidden="true"><span id="progressBar"></span></div>
+        <button id="nextBtn" type="button" aria-label="Slide siguiente">Siguiente</button>
+      </footer>
+    </div>
+
+    <div class="term-modal" id="termModal" aria-hidden="true">
+      <div class="term-backdrop" data-close-term></div>
+      <section class="term-card" role="dialog" aria-modal="true" aria-labelledby="termTitle">
+        <button class="term-close" type="button" aria-label="Cerrar explicación" data-close-term>×</button>
+        <p class="kicker">Glosario técnico</p>
+        <h2 id="termTitle">Tecnología</h2>
+        <div class="term-body">
+          <article>
+            <span>Qué es</span>
+            <p id="termWhat"></p>
+          </article>
+          <article>
+            <span>Uso en el proyecto</span>
+            <p id="termUse"></p>
+          </article>
+          <article>
+            <span>Por qué importa</span>
+            <p id="termWhy"></p>
+          </article>
+        </div>
+      </section>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>

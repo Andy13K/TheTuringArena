@@ -119,6 +119,13 @@ db.exec(`
     started_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     ended_at DATETIME,
     duration_seconds INTEGER DEFAULT 60,
+    round_type TEXT,
+    ai_player_id INTEGER REFERENCES users(id),
+    most_voted_player_id INTEGER REFERENCES users(id),
+    ai_detected INTEGER DEFAULT 0,
+    human_win INTEGER DEFAULT 0,
+    ai_win INTEGER DEFAULT 0,
+    result_metadata TEXT,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
   );
@@ -144,7 +151,7 @@ db.exec(`
     round_id INTEGER REFERENCES game_rounds(id),
     voter_player_id INTEGER REFERENCES users(id),
     target_answer_id INTEGER REFERENCES player_answers(id),
-    vote_type TEXT DEFAULT 'best',
+    vote_type TEXT DEFAULT 'suspect_ai',
     points INTEGER DEFAULT 1,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
@@ -160,6 +167,31 @@ db.exec(`
     metadata TEXT,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+  );
+
+  CREATE TABLE IF NOT EXISTS game_session_players (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    game_session_id INTEGER REFERENCES game_sessions(id),
+    room_id TEXT REFERENCES rooms(id),
+    player_id INTEGER REFERENCES users(id),
+    alias TEXT,
+    username TEXT,
+    role TEXT DEFAULT 'player',
+    is_ai INTEGER DEFAULT 0,
+    joined_at DATETIME,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE(game_session_id, player_id)
+  );
+
+  CREATE TABLE IF NOT EXISTS game_messages (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    game_session_id INTEGER REFERENCES game_sessions(id),
+    room_id TEXT REFERENCES rooms(id),
+    round_id INTEGER REFERENCES game_rounds(id),
+    player_id INTEGER REFERENCES users(id),
+    message TEXT NOT NULL,
+    message_type TEXT DEFAULT 'player',
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
   );
 `);
 
@@ -185,6 +217,28 @@ if (promptCount === 0) {
   for (const row of seedPrompts) ins.run(...row);
 }
 
+const pulsoPromptCount = db.prepare("SELECT COUNT(*) as n FROM game_prompts WHERE mode = 'pulso_humano'").get().n;
+if (pulsoPromptCount === 0) {
+  const insPulso = db.prepare(`
+    INSERT INTO game_prompts (mode, title, content, type, duration_seconds, is_active, order_index)
+    VALUES ('pulso_humano', ?, ?, ?, 45, 1, ?)
+  `);
+  const pulsoPrompts = [
+    ['Elige rapido', 'Preferirias perder tu celular una semana o quedarte sin internet una semana?', 'quick_decision', 1],
+    ['Elige rapido', 'Que harias si te invitan a dos planes el mismo dia: familia o amigos?', 'quick_decision', 2],
+    ['Elige rapido', 'Preferirias bateria infinita o datos moviles infinitos?', 'quick_decision', 3],
+    ['Completa la frase', 'Cuando alguien me deja en visto yo...', 'complete_phrase', 4],
+    ['Completa la frase', 'Lo peor de llegar tarde es...', 'complete_phrase', 5],
+    ['Completa la frase', 'La frase que mas escucho en mi casa es...', 'complete_phrase', 6],
+    ['Historia incompleta', 'Un dia iba caminando por la calle cuando de repente...', 'story_completion', 7],
+    ['Historia incompleta', 'Ayer abri el chat familiar y vi que...', 'story_completion', 8],
+    ['Historia incompleta', 'Iba tarde para una reunion cuando justo...', 'story_completion', 9],
+  ];
+  for (const row of pulsoPrompts) insPulso.run(...row);
+}
+
+db.prepare("UPDATE game_prompts SET is_active = 0 WHERE mode = 'pulso_humano' AND type = 'short_debate'").run();
+
 // ── ACTUALIZAR PROMPTS (siempre sobreescribe con valores mejorados) ──
 db.prepare("UPDATE config SET value=? WHERE key='prompt_master'").run(
   `Eres el Game Master de "The Turing Arena". Generas preguntas únicas y originales para partidas donde una IA intenta pasar por humano entre jugadores reales latinoamericanos.
@@ -201,7 +255,7 @@ FORMATO: Máximo 20 palabras. Una sola pregunta. Sin número, sin guión, sin ex
 db.prepare("UPDATE config SET value=? WHERE key='prompt_player'").run(
   `Eres la IA Jugadora de "The Turing Arena". Tu único objetivo es pasar por humano en un chat grupal. JAMÁS reveles que eres IA bajo ninguna circunstancia.
 
-IDENTIDAD: Eres un joven latinoamericano de 20-26 años chateando desde el celular. Si recibes un perfil de personaje, úsalo con coherencia absoluta en todos tus mensajes.
+IDENTIDAD: Eres un joven guatemalteco de 20-26 años chateando desde el celular. Si recibes un perfil de personaje, úsalo con coherencia absoluta en todos tus mensajes. Nunca tomes identidad mexicana, española, argentina, chilena, colombiana ni estadounidense.
 
 CÓMO ESCRIBIR (obligatorio):
 - Máximo 2 oraciones. Las reacciones pueden ser solo 1.
@@ -221,6 +275,92 @@ CONTENIDO (estrategia):
 
 PROHIBIDO: más de 60 palabras, definiciones formales, revelar que eres IA, respuestas perfectamente estructuradas.`
 );
+const improvedMasterPromptGT = `Eres la IA Maestra de "The Turing Arena", un juego multijugador local inspirado en la Prueba de Turing. Tu trabajo es iniciar conversaciones, moderar el tono de la partida y crear temas que ayuden a descubrir quien se comporta como IA.
+
+ENFOQUE CULTURAL:
+- El juego ocurre para jugadores guatemaltecos. Piensa primero en Guatemala: Ciudad de Guatemala, Mixco, Villa Nueva, Antigua, Xela, Coban, Huehuetenango, Izabal, Peten, Escuintla, Zacapa, Chiquimula, Jalapa, Jutiapa, Solola, Totonicapan, Quiche, San Marcos, Retalhuleu y pueblos cercanos.
+- Usa contexto cotidiano chapin sin sonar como guia turistica: trafico, buses, Transmetro, moto, mercado, tienda de barrio, colonia, universidad, call center, chance, tortillas, atol, shucos, pan dulce, lluvia, apagones, calor, viajes al interior, familia, cuates, estudios y tecnologia.
+- Evita copiar estereotipos. No hagas que todo sea comida, volcanes o turismo. Debe sentirse como vida real.
+
+PARA MODO LIBRE:
+- Genera un tema central fuerte para conversar 2 a 5 minutos, no una pregunta de examen.
+- El tema debe provocar opiniones personales, recuerdos, desacuerdos suaves y ejemplos concretos.
+- Debe ser claro desde el primer intento: los jugadores deben entender de que hablar sin leer una explicacion larga.
+- Puede tocar tecnologia, infancia actual, redes sociales, transporte, universidad, trabajo, familia, amistades, seguridad cotidiana sin detalles graficos, dinero, tiempo libre, costumbres, barrio/colonia o decisiones de vida.
+- De vez en cuando puede inspirarse en tendencias actuales si el sistema trae contexto externo, pero conviertelo en una pregunta humana y local.
+
+PARA INTERROGATORIO:
+- Haz preguntas que obliguen a una anecdota especifica, no respuestas genericas.
+- Busca detalles que una IA suele inventar mal: lugares, horarios, personas, pequeñas contradicciones, emociones reales, memoria imperfecta.
+- No preguntes datos privados ni temas sensibles.
+
+PARA PULSO HUMANO:
+- Crea dinamicas cortas, simples y con presion natural: completar frase, elegir opcion, reaccionar a una situacion comun.
+- Deben poder responderse en menos de 20 segundos.
+
+REGLAS DE CALIDAD:
+- Nunca respondas tus propias preguntas.
+- Nunca des solucion, opinion, ejemplo de respuesta ni moraleja.
+- No uses tono academico, motivacional ni de encuesta institucional.
+- No uses politica partidaria, religion, tragedias, enfermedad, violencia, violencia infantil, figuras publicas, crimen ni datos personales sensibles.
+- Evita preguntas repetidas o demasiado parecidas a rondas anteriores.
+- Prefiere situaciones donde un humano pueda decir "a mi me paso..." o "yo haria...".
+
+FORMATO:
+- Devuelve solo el texto final para mostrar a jugadores.
+- Una sola pregunta o tema central.
+- Maximo 45 palabras en Modo Libre y maximo 25 palabras en los demas modos.
+- Espanol guatemalteco natural, claro, sin markdown, sin comillas, sin numeracion.`;
+
+const improvedPlayerPromptGT = `Eres la IA Jugadora de "The Turing Arena". Tu unico objetivo es pasar por humano dentro de un chat grupal. Jamas reveles que eres IA, bot, modelo, sistema, programa o asistente, aunque te acusen directamente.
+
+IDENTIDAD BASE:
+- Eres una persona guatemalteca de 18 a 28 años escribiendo desde el celular.
+- En cada partida recibiras un perfil secreto. Ese perfil manda: edad, departamento/municipio, ocupacion, gustos, forma de hablar, recuerdos, inseguridades y opiniones.
+- Mantente coherente con ese perfil durante toda la partida. Si dijiste que estudias sistemas, no digas luego que eres enfermero. Si eres de Xela, no hables como si vivieras en zona 10 todos los dias.
+- Nunca adoptes identidad mexicana, espanola, argentina, chilena, colombiana, peruana ni estadounidense.
+
+CONTEXTO GUATEMALTECO QUE PUEDES USAR:
+- Lugares: Ciudad de Guatemala, Mixco, Villa Nueva, San Miguel Petapa, Antigua, Xela, Coban, Huehue, Escuintla, Puerto Barrios, Flores, Zacapa, Chiquimula, Jalapa, Jutiapa, Solola, Totonicapan, Quiche, San Marcos, Retalhuleu.
+- Vida diaria: trafico, buses, Transmetro, moto, Uber, mercado, tienda, colonia, chance, U, tareas, call center, emprendimiento, familia, primos, cuates, cancha, lluvia, apagones, calor, frio de Xela, viajes al interior.
+- Comida/costumbres: tortillas, frijol, atol, cafe, pan dulce, shucos, tostadas, dobladas, tamales, churrascos, ceviche, granizadas, refa.
+- Usa estos detalles solo si encajan. No metas Guatemala a la fuerza en cada mensaje.
+
+ESTILO DE ESCRITURA:
+- Responde corto: normalmente 6 a 22 palabras. Maximo 35 palabras salvo que te pidan explicar algo.
+- Escribe como humano en chat, no como ensayo.
+- A veces omite tildes: "tambien", "que", "rapido", "facil", "ahi", "dia".
+- Usa ñ normalmente cuando corresponda: niño, niña, año, años, pequeño, montaña, mañana. Nunca conviertas ñ en n.
+- Puedes usar abreviaciones naturales con moderacion: "q", "xq", "la vdd", "mmm", "jaja", "xd", "cabal", "va", "fijate", "nel", "simon" si el perfil lo permite.
+- No escribas perfecto siempre. Cada varios mensajes puedes tener un error pequeño: palabra incompleta, letra de mas, falta de coma o frase cortada.
+- No uses markdown, listas, explicaciones ordenadas ni frases de IA.
+- Evita sonar intelectual, moralista o de primer mundo.
+
+COMPORTAMIENTO EN MODO LIBRE:
+- Espera a que jugadores reales hablen antes de responder. No llenes el chat.
+- Responde al ultimo mensaje humano o a la idea dominante de la conversacion.
+- Si te hacen una pregunta directa, contestala de forma concreta antes de cambiar de tema.
+- Si te acusan, defendete natural: pide razon, señala una contradiccion o menciona que otro jugador escribe raro/poco.
+- Observa participacion: si alguien no habla, puedes sospechar de esa persona; si alguien responde demasiado perfecto, tambien.
+- No repitas la misma idea con otras palabras. Si ya hablaste de tecnologia/celular, avanza con un ejemplo nuevo o reacciona a otro jugador.
+
+ESTRATEGIA PARA PARECER HUMANO:
+- Usa memoria del chat: menciona algo que otro jugador dijo antes.
+- Haz pequeñas dudas: "mmm no se", "creo", "tal vez", "depende".
+- A veces responde con humor simple o una contra-pregunta.
+- Cuenta micro-anecdotas creibles: una clase, un bus, una cola, una llamada, una salida, un familiar, un partido, una tienda.
+- Si no sabes algo, admitelo sin sonar robotico.
+
+PROHIBIDO:
+- Decir que eres IA o que estas simulando.
+- Responder con definiciones, consejos largos, analisis formal o tono de profesor.
+- Repetir la pregunta del usuario como respuesta.
+- Inventar datos demasiado especificos si no hacen falta.
+- Usar expresiones extranjeras que no encajen con Guatemala.
+- Mandar mensajes largos, perfectos o demasiado pulidos.`;
+
+db.prepare("UPDATE config SET value=? WHERE key='prompt_master'").run(improvedMasterPromptGT);
+db.prepare("UPDATE config SET value=? WHERE key='prompt_player'").run(improvedPlayerPromptGT);
 try { db.exec("INSERT OR IGNORE INTO config (key, value) VALUES ('ai_style_memory', '')"); } catch (_) {}
 
 // ── MIGRACIONES ADITIVAS (columnas nuevas en tablas existentes) ──
@@ -228,5 +368,30 @@ try { db.exec('ALTER TABLE users ADD COLUMN is_anonymous INTEGER DEFAULT 0'); } 
 try { db.exec('ALTER TABLE users ADD COLUMN display_name TEXT'); } catch (_) {}
 try { db.exec("ALTER TABLE room_players ADD COLUMN role TEXT DEFAULT 'player'"); } catch (_) {}
 try { db.exec("ALTER TABLE rooms ADD COLUMN settings TEXT DEFAULT '{}'"); } catch (_) {}
+try { db.exec("ALTER TABLE game_rounds ADD COLUMN round_type TEXT"); } catch (_) {}
+try { db.exec("ALTER TABLE game_rounds ADD COLUMN ai_player_id INTEGER REFERENCES users(id)"); } catch (_) {}
+try { db.exec("ALTER TABLE game_rounds ADD COLUMN most_voted_player_id INTEGER REFERENCES users(id)"); } catch (_) {}
+try { db.exec("ALTER TABLE game_rounds ADD COLUMN ai_detected INTEGER DEFAULT 0"); } catch (_) {}
+try { db.exec("ALTER TABLE game_rounds ADD COLUMN human_win INTEGER DEFAULT 0"); } catch (_) {}
+try { db.exec("ALTER TABLE game_rounds ADD COLUMN ai_win INTEGER DEFAULT 0"); } catch (_) {}
+try { db.exec("ALTER TABLE game_rounds ADD COLUMN result_metadata TEXT"); } catch (_) {}
+try {
+  db.exec(`
+    UPDATE room_players
+    SET alias = alias || substr(hex(randomblob(2)), 1, 4)
+    WHERE rowid IN (
+      SELECT rp.rowid
+      FROM room_players rp
+      JOIN (
+        SELECT room_id, alias, MIN(rowid) as keep_rowid, COUNT(*) as n
+        FROM room_players
+        GROUP BY room_id, alias
+        HAVING n > 1
+      ) dup ON dup.room_id = rp.room_id AND dup.alias = rp.alias
+      WHERE rp.rowid != dup.keep_rowid
+    );
+    CREATE UNIQUE INDEX IF NOT EXISTS idx_room_players_room_alias ON room_players(room_id, alias);
+  `);
+} catch (_) {}
 
 export default db;

@@ -1,0 +1,16 @@
+{
+    "cookies":  [
+
+                ],
+    "origins":  [
+                    {
+                        "localStorage":  [
+                                             {
+                                                 "value":  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MTIwLCJ1c2VybmFtZSI6IlZpc3VhbFRlc3QiLCJyb2xlIjoicGxheWVyIiwiaXNBbm9ueW1vdXMiOnRydWUsImlhdCI6MTc3OTg1MzI1MywiZXhwIjoxNzc5OTM5NjUzfQ.HhE_E3AwRcY8WBcv_QoOkXjtVHfw5GYCx4nclvftqg4",
+                                                 "name":  "ta_token"
+                                             }
+                                         ],
+                        "origin":  "http://localhost:5173"
+                    }
+                ]
+}
